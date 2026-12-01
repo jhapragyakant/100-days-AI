@@ -1,0 +1,189 @@
+{
+  "P1|extract|T=0.0|run1": {
+    "text": "Maths=78, Science=87, English=91, Hindi=84",
+    "in": 96,
+    "out": 20,
+    "think": 0,
+    "secs": 1.44,
+    "finish": "FinishReason.STOP",
+    "served_by": "gemini-3.1-flash-lite",
+    "thinking": "minimal",
+    "cost": 5.4e-05
+  },
+  "P1|extract|T=0.0|run2": {
+    "text": "Maths=78, Science=87, English=91, Hindi=84",
+    "in": 96,
+    "out": 20,
+    "think": 0,
+    "secs": 0.93,
+    "finish": "FinishReason.STOP",
+    "served_by": "gemini-3.1-flash-lite",
+    "thinking": "minimal",
+    "cost": 5.4e-05
+  },
+  "P1|extract|T=0.0|run3": {
+    "text": "Maths=78, Science=87, English=91, Hindi=84",
+    "in": 96,
+    "out": 20,
+    "think": 0,
+    "secs": 1.08,
+    "finish": "FinishReason.STOP",
+    "served_by": "gemini-3.1-flash-lite",
+    "thinking": "minimal",
+    "cost": 5.4e-05
+  },
+  "P1|extract|T=1.5|run1": {
+    "text": "Maths=78, Science=87, English=91, Hindi=84",
+    "in": 96,
+    "out": 20,
+    "think": 0,
+    "secs": 2.45,
+    "finish": "FinishReason.STOP",
+    "served_by": "gemini-3.1-flash-lite",
+    "thinking": "minimal",
+    "cost": 5.4e-05
+  },
+  "P1|extract|T=1.5|run2": {
+    "text": "Maths=78, Science=87, English=91, Hindi=84",
+    "in": 96,
+    "out": 20,
+    "think": 0,
+    "secs": 43.63,
+    "finish": "FinishReason.STOP",
+    "served_by": "gemini-3.1-flash-lite",
+    "thinking": "minimal",
+    "cost": 5.4e-05
+  },
+  "P1|extract|T=1.5|run3": {
+    "text": "Maths=78, Science=87, English=91, Hindi=84",
+    "in": 96,
+    "out": 20,
+    "think": 0,
+    "secs": 29.64,
+    "finish": "FinishReason.STOP",
+    "served_by": "gemini-3.1-flash-lite",
+    "thinking": "minimal",
+    "cost": 5.4e-05
+  },
+  "P1|creative|T=0.0|run1": {
+    "text": "Get ready to geek out with robots, coding games, and epic science models!\nJoin the fun at ATL Fest 2026 this Friday, Dec 18th, at 10 am in the ATL Lab.",
+    "in": 59,
+    "out": 47,
+    "think": 0,
+    "secs": 1.06,
+    "finish": "FinishReason.STOP",
+    "served_by": "gemini-3.1-flash-lite",
+    "thinking": "minimal",
+    "cost": 8.525e-05
+  },
+  "P1|creative|T=0.0|run2": {
+    "text": "Get ready to geek out with robots, coding games, and epic science models!\nJoin the fun at ATL Fest 2026 this Friday, Dec 18th, at 10 am in the ATL Lab.",
+    "in": 59,
+    "out": 47,
+    "think": 0,
+    "secs": 4.49,
+    "finish": "FinishReason.STOP",
+    "served_by": "gemini-3.1-flash-lite",
+    "thinking": "minimal",
+    "cost": 8.525e-05
+  },
+  "P1|creative|T=0.0|run3": {
+    "text": "Get ready to geek out with robots, coding games, and epic science models!\nJoin the fun at ATL Fest 2026 this Friday, Dec 18th, at 10 am in the ATL Lab.",
+    "in": 59,
+    "out": 47,
+    "think": 0,
+    "secs": 2.05,
+    "finish": "FinishReason.STOP",
+    "served_by": "gemini-3.1-flash-lite",
+    "thinking": "minimal",
+    "cost": 8.525e-05
+  },
+  "P1|creative|T=1.5|run1": {
+    "text": "Power up your circuits for robots, coding, and science fun at ATL Fest 2026!\nJoin us this Friday, 18 December, at 10 am in the ATL Lab—don’t miss out!",
+    "in": 59,
+    "out": 48,
+    "think": 0,
+    "secs": 1.79,
+    "finish": "FinishReason.STOP",
+    "served_by": "gemini-3.1-flash-lite",
+    "thinking": "minimal",
+    "cost": 8.675e-05
+  },
+  "P1|creative|T=1.5|run2": {
+    "text": "Get ready to code, build, and blast off at ATL Fest 2026 this Friday, Dec 18 at 10 am in the ATL Lab!\nUnleash your inner inventor with epic robots and mind-bending science—see you there for the ultimate tech showdown!",
+    "in": 59,
+    "out": 60,
+    "think": 0,
+    "secs": 1.18,
+    "finish": "FinishReason.STOP",
+    "served_by": "gemini-3.1-flash-lite",
+    "thinking": "minimal",
+    "cost": 0.00010475
+  },
+  "P1|creative|T=1.5|run3": {
+    "text": "Get ready to geek out with robots, coding battles, and epic science models!\nJoin us in the ATL Lab on December 18th at 10 am for an unforgettable ATL Fest 2026.",
+    "in": 59,
+    "out": 45,
+    "think": 0,
+    "secs": 1.93,
+    "finish": "FinishReason.STOP",
+    "served_by": "gemini-3.1-flash-lite",
+    "thinking": "minimal",
+    "cost": 8.225e-05
+  },
+  "P2|P1 timetable|fast": {
+    "text": "To find the correct timetable, let's analyze the rules and constraints for the five slots (9:00, 10:00, 11:00, 12:00, 13:00):\n\n1. **Sports**: \n   - Not at 9 (teacher arrives at 10).\n   - Not at 12 or 13 (too hot).\n   - Therefore, Sports must be at **10** or **11**.\n\n2. **Art and Music**:\n   - Music is immediately after Art (Art, then Music).\n   - Art is not at 9.\n   - Music is not at 13.\n   - This leaves possible (Art, Music) pairs at:\n     - (10, 11)\n     - (11, 12)\n\n3. **Robotics and Coding**:\n   - Robotics is before Coding (Robotics < Coding).\n   - They cannot be in back-to-back slots (must have at least one slot between them).\n\nNow let's test the possible positions for Sports:\n\n* **Case 1: Sports is at 10**\n  - Since Sports is at 10, the (Art, Music) pair must occupy (11, 12).\n  - This leaves slots 9 and 13 for Robotics and Coding.\n  - Robotics must be before Coding, so **Robotics is at 9** and **Coding is at 13**.\n  - Let's check all conditions for Case 1:\n    - Slot 9: Robotics\n    - Slot 10: Sports\n    - Slot 11: Art\n    - Slot 12: Music\n    - Slot 13: Coding\n  - Check constraints:\n    - Robotics (9) before Coding (13)? Yes.\n    - Robotics (9) and Coding (13) back-to-back? No (separated by 3 hours).\n    - Music (12) immediately after Art (11)? Yes.\n    - Sports at 10? Yes.\n    - Art not at 9? Yes.\n    - Music not at 13? Yes.\n  - This configuration works!\n\n* **Case 2: Sports is at 11**\n  - If Sports is at 11, the (Art, Music) pair must be at (9, 10) or (10, 11) or (12, 13).\n  - (9, 10) is invalid because Art cannot be at 9.\n  - (10, 11) is invalid because Sports is at 11.\n  - (12, 13) is invalid because Music cannot be at 13.\n  - Thus, Sports cannot be at 11.\n\nThe unique valid timetable is:\n- 9: Robotics\n- 10: Sports\n- 11: Art\n- 12: Music\n- 13: Coding\n\nANSWER: Robotics, Sports, Art, Music, Coding",
+    "in": 179,
+    "out": 683,
+    "think": 0,
+    "secs": 80.09,
+    "finish": "FinishReason.STOP",
+    "served_by": "gemini-3.6-flash",
+    "thinking": "minimal",
+    "cost": 0.0026955
+  },
+  "P2|P1 timetable|reasoning": {
+    "text": "To determine the correct timetable, we evaluate the constraints step-by-step for the five slots (9, 10, 11, 12, and 13):\n\n1. **Sports (S)** cannot be at 9, 12, or 13. Thus, Sports must be at either **10** or **11**.\n2. **Music (M)** is immediately after **Art (A)**, meaning they must occupy two consecutive slots $(A, M)$.\n   - Art cannot be at 9, so $(9, 10)$ is invalid.\n   - Music cannot be at 13, so $(12, 13)$ is invalid.\n\n**Evaluating Sports at 11:**\n- The remaining available slots are 9, 10, 12, and 13.\n- The only adjacent slot pairs are (9, 10) and (12, 13), both of which are invalid for $(A, M)$ based on the rules above. Therefore, Sports cannot be at 11.\n\n**Evaluating Sports at 10:**\n- With Sports at 10, the remaining slots for the other four activities are 9, 11, 12, and 13.\n- The only valid consecutive pair for $(A, M)$ is **Art at 11** and **Music at 12**.\n- This leaves slots 9 and 13 for **Robotics (R)** and **Coding (C)**.\n- Since Robotics must be before Coding, **Robotics is at 9** and **Coding is at 13**.\n- Robotics (9) and Coding (13) are not back-to-back, satisfying the shared lab rule.\n\nThe final schedule is:\n- 9: Robotics\n- 10: Sports\n- 11: Art\n- 12: Music\n- 13: Coding\n\nANSWER: Robotics, Sports, Art, Music, Coding",
+    "in": 179,
+    "out": 435,
+    "think": 1628,
+    "secs": 24.81,
+    "finish": "FinishReason.STOP",
+    "served_by": "gemini-3.6-flash",
+    "thinking": "high",
+    "cost": 0.0078705
+  },
+  "P2|P2 counting|fast": {
+    "text": "To find the number of ways to make ₹50 using ₹1, ₹2, ₹5, and ₹10 coins, we can set up the problem using generating functions or systematic counting based on the number of ₹10 and ₹5 coins used.\n\nLet the number of ₹10, ₹5, ₹2, and ₹1 coins used be $d, f, t, o$ respectively.\nWe need to find the number of non-negative integer solutions to:\n$10d + 5f + 2t + o = 50$\n\nSince the ₹1 coins can always fill in any remaining balance, the number of ways for a specific choice of $d$ (10s) and $f$ (5s) is simply the number of non-negative integer solutions for $t$ (2s) such that $2t \\le 50 - 10d - 5f$.\n\nThe remaining amount after using ₹10 and ₹5 coins is $R = 50 - 10d - 5f$.\nFor a given $R \\ge 0$, the number of ways to choose the number of ₹2 coins ($t$) is $\\lfloor \\frac{R}{2} \\rfloor + 1$.\n\nLet's break it down by the value of $d$ (from 0 to 5):\n\n1. **$d = 5$** (Remaining = 0):\n   - $f = 0 \\implies R = 0 \\implies \\lfloor 0/2 \\rfloor + 1 = 1$ way.\n   - **Total for $d=5$:** 1 way.\n\n2. **$d = 4$** (Remaining = 10):\n   - $f = 0 \\implies R = 10 \\implies \\lfloor 10/2 \\rfloor + 1 = 6$ ways.\n   - $f = 1 \\implies R = 5 \\implies \\lfloor 5/2 \\rfloor + 1 = 3$ ways.\n   - $f = 2 \\implies R = 0 \\implies \\lfloor 0/2 \\rfloor + 1 = 1$ way.\n   - **Total for $d=4$:** $6 + 3 + 1 = 10$ ways.\n\n3. **$d = 3$** (Remaining = 20):\n   - $f = 0 \\implies R = 20 \\implies 11$ ways.\n   - $f = 1 \\implies R = 15 \\implies 8$ ways.\n   - $f = 2 \\implies R = 10 \\implies 6$ ways.\n   - $f = 3 \\implies R = 5 \\implies 3$ ways.\n   - $f = 4 \\implies R = 0 \\implies 1$ way.\n   - **Total for $d=3$:** $11 + 8 + 6 + 3 + 1 = 29$ ways.\n\n4. **$d = 2$** (Remaining = 30):\n   - $f = 0 \\implies R = 30 \\implies 16$ ways.\n   - $f = 1 \\implies R = 25 \\implies 13$ ways.\n   - $f = 2 \\implies R = 20 \\implies 11$ ways.\n   - $f = 3 \\implies R = 15 \\implies 8$ ways.\n   - $f = 4 \\implies R = 10 \\implies 6$ ways.\n   - $f = 5 \\implies R = 5 \\implies 3$ ways.\n   - $f = 6 \\implies R = 0 \\implies 1$ way.\n   - **Total for $d=2$:** $16 + 13 + 11 + 8 + 6 + 3 + 1 = 58$ ways.\n\n5. **$d = 1$** (Remaining = 40):\n   - $f = 0 \\dots 8$:\n   - $f=0: 21$, $f=1: 18$, $f=2: 16$, $f=3: 13$, $f=4: 11$, $f=5: 8$, $f=6: 6$, $f=7: 3$, $f=8: 1$\n   - **Total for $d=1$:** $21 + 18 + 16 + 13 + 11 + 8 + 6 + 3 + 1 = 97$ ways.\n\n6. **$d = 0$** (Remaining = 50):\n   - $f = 0 \\dots 10$:\n   - $f=0: 26$, $f=1: 23$, $f=2: 21$, $f=3: 18$, $f=4: 16$, $f=5: 13$, $f=6: 11$, $f=7: 8$, $f=8: 6$, $f=9: 3$, $f=10: 1$\n   - **Total for $d=0$:** $26 + 23 + 21 + 18 + 16 + 13 + 11 + 8 + 6 + 3 + 1 = 146$ ways.\n\n**Grand Total:**\nTotal ways = $1 + 10 + 29 + 58 + 97 + 146 = 341$\n\nANSWER: 341",
+    "in": 50,
+    "out": 1275,
+    "think": 0,
+    "secs": 5.6,
+    "finish": "FinishReason.STOP",
+    "served_by": "gemini-3.6-flash",
+    "thinking": "minimal",
+    "cost": 0.00481875
+  },
+  "P2|P2 counting|reasoning": {
+    "text": "To find the number of different ways to make exactly ₹50 using ₹1, ₹2, ₹5, and ₹10 coins, we need to find the number of non-negative integer solutions to the equation:\n$$x_1 + 2x_2 + 5x_3 + 10x_4 = 50$$\n\nwhere $x_1, x_2, x_3, x_4$ represent the number of ₹1, ₹2, ₹5, and ₹10 coins, respectively.\n\nLet $m = x_3 + 2x_4$ represent the total value contributed by the ₹5 and ₹10 coins divided by 5. Since the total amount is ₹50, $m$ can be any integer from $0$ to $10$.\n\nFor a chosen value of $m$:\n1. The number of ways to choose the ₹5 and ₹10 coins such that $x_3 + 2x_4 = m$ is:\n   $$\\lfloor m/2 \\rfloor + 1$$\n\n2. The remaining amount to be made using ₹1 and ₹2 coins is $R = 50 - 5m$. The number of ways to form $R$ using ₹1 and ₹2 coins (i.e., solutions to $x_1 + 2x_2 = R$) is:\n   $$\\lfloor R/2 \\rfloor + 1 = \\lfloor (50 - 5m)/2 \\rfloor + 1$$\n\nNow, we calculate the product of the number of ways for each value of $m$ from $0$ to $10$:\n\n* **$m = 0$**: $\\text{Ways}(5, 10) = 1$, $\\text{Ways}(1, 2) = 26 \\implies 1 \\times 26 = 26$\n* **$m = 1$**: $\\text{Ways}(5, 10) = 1$, $\\text{Ways}(1, 2) = 23 \\implies 1 \\times 23 = 23$\n* **$m = 2$**: $\\text{Ways}(5, 10) = 2$, $\\text{Ways}(1, 2) = 21 \\implies 2 \\times 21 = 42$\n* **$m = 3$**: $\\text{Ways}(5, 10) = 2$, $\\text{Ways}(1, 2) = 18 \\implies 2 \\times 18 = 36$\n* **$m = 4$**: $\\text{Ways}(5, 10) = 3$, $\\text{Ways}(1, 2) = 16 \\implies 3 \\times 16 = 48$\n* **$m = 5$**: $\\text{Ways}(5, 10) = 3$, $\\text{Ways}(1, 2) = 13 \\implies 3 \\times 13 = 39$\n* **$m = 6$**: $\\text{Ways}(5, 10) = 4$, $\\text{Ways}(1, 2) = 11 \\implies 4 \\times 11 = 44$\n* **$m = 7$**: $\\text{Ways}(5, 10) = 4$, $\\text{Ways}(1, 2) = 8 \\implies 4 \\times 8 = 32$\n* **$m = 8$**: $\\text{Ways}(5, 10) = 5$, $\\text{Ways}(1, 2) = 6 \\implies 5 \\times 6 = 30$\n* **$m = 9$**: $\\text{Ways}(5, 10) = 5$, $\\text{Ways}(1, 2) = 3 \\implies 5 \\times 3 = 15$\n* **$m = 10$**: $\\text{Ways}(5, 10) = 6$, $\\text{Ways}(1, 2) = 1 \\implies 6 \\times 1 = 6$\n\nSumming all these possibilities:\n$$\\text{Total} = 26 + 23 + 42 + 36 + 48 + 39 + 44 + 32 + 30 + 15 + 6 = 341$$\n\nANSWER: 341",
+    "in": 50,
+    "out": 997,
+    "think": 4869,
+    "secs": 296.56,
+    "finish": "FinishReason.STOP",
+    "served_by": "gemini-3.6-flash",
+    "thinking": "high",
+    "cost": 0.022035
+  },
+  "P2|P3 python|fast": {
+    "text": "To determine what the code prints, let's trace the execution step-by-step:\n\n1. `x = [1, 2, 3]`\n   `x` points to a new list `[1, 2, 3]`.\n\n2. `y = x`\n   `y` references the exact same list as `x` (`[1, 2, 3]`).\n\n3. `x = x + [4]`\n   Using the `+` operator creates a **new list** by concatenating `x`'s list and `[4]`. `x` now points to `[1, 2, 3, 4]`. \n   `y` still points to the original list `[1, 2, 3]`.\n\n4. `y += [5]`\n   The `+=` operator on a list performs an **in-place** modification (equivalent to `.extend([5])`). The list `y` is updated to `[1, 2, 3, 5]`.\n\n5. `z = [x, y]`\n   `z` is a list containing references to `x` and `y`: `[[1, 2, 3, 4], [1, 2, 3, 5]]`.\n\n6. `z[0].append(6)`\n   `z[0]` references the list `x` (`[1, 2, 3, 4]`). Appending `6` modifies `x` in-place.\n   Now, `x` is `[1, 2, 3, 4, 6]`.\n\nNow, let's calculate the printed values:\n* `len(x)`: The length of `[1, 2, 3, 4, 6]`, which is **5**.\n* `len(y)`: The length of `[1, 2, 3, 5]`, which is **4**.\n* `sum(y)`: The sum of `1 + 2 + 3 + 5`, which is **11**.\n\nThe code prints these three values separated by spaces: `5 4 11`.\n\nANSWER: 5 4 11",
+    "in": 85,
+    "out": 493,
+    "think": 0,
+    "secs": 45.04,
+    "finish": "FinishReason.STOP",
+    "served_by": "gemini-3.6-flash",
+    "thinking": "minimal",
+    "cost": 0.0019125
+  }
+}
