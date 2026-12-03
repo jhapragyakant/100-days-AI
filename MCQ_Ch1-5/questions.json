@@ -1,0 +1,2258 @@
+{
+ "title": "LLM Fundamentals: Chapters 1–5 Practice Test",
+ "source": "Day 1–5 session notes (Units 1.1–1.5), 100 Days of AI Engineering",
+ "build_seed": 64,
+ "questions": [
+  {
+   "number": 1,
+   "chapter": 1,
+   "chapter_title": "What an LLM Does",
+   "unit": "Unit 1.1",
+   "type": "Scenario",
+   "format": "Single-correct",
+   "difficulty": "Medium",
+   "stem": "Instead of the API, a student runs the five-runs experiment in the Gemini app, asking the same question five times in one chat with memory on, and finds the answers very similar. What is wrong with this test?",
+   "code": null,
+   "calc": null,
+   "explanation": "The model reads everything in the context; earlier answers in the same chat steer later ones, which hides the natural sampling variation. Chat apps sample by default, and parameters never change during use. The KV cache only speeds up the current generation.",
+   "options": [
+    "The model updates its parameters after each answer within a chat, so it converges on one answer.",
+    "Nothing: chat apps use greedy decoding, so similar answers are expected and prove the answer is right.",
+    "The app reuses the KV cache from the earlier answers in the chat, so runs 2–5 are copies of run 1 rather than new generations.",
+    "Earlier answers are in the same chat's context, so they steer later runs; use a new chat with memory off for each run."
+   ],
+   "answer": [
+    "D"
+   ]
+  },
+  {
+   "number": 2,
+   "chapter": 1,
+   "chapter_title": "What an LLM Does",
+   "unit": "Unit 1.1",
+   "type": "Numerical",
+   "format": "Single-correct",
+   "difficulty": "Difficult",
+   "stem": "The worked example used logits mat = 2, cat = 1, dog = 0 and got about 67% / 24% / 9%. If every logit is increased by 5 (mat = 7, cat = 6, dog = 5), what does softmax give?",
+   "code": null,
+   "calc": "e^7 : e^6 : e^5 = e^2 : e^1 : e^0 = 7.39 : 2.72 : 1.00 → 7.39 / 11.11 = 66.5%, 24.5%, 9.0%",
+   "explanation": "Softmax depends only on the differences between logits, so adding the same number to all of them cancels out. That is exactly why the code subtracts the max before exp(): 'probabilities are unchanged'. The 39/33/28 option forgets the exponential.",
+   "options": [
+    "About 58% / 25% / 17%, because adding a constant compresses the gaps",
+    "About 39% / 33% / 28%, from dividing each new score by their total of 18",
+    "About 67% / 24% / 9%: unchanged",
+    "About 100% / 0% / 0%, because larger logits make the top token dominate"
+   ],
+   "answer": [
+    "C"
+   ]
+  },
+  {
+   "number": 3,
+   "chapter": 1,
+   "chapter_title": "What an LLM Does",
+   "unit": "Unit 1.1",
+   "type": "Theory",
+   "format": "Single-correct",
+   "difficulty": "Medium",
+   "stem": "Which statement about token IDs (for example, `un` → 403) is correct?",
+   "code": null,
+   "calc": null,
+   "explanation": "The tokenizer is built first and assigns each kept chunk the next number, so 403 is just a roll number (403 is not 'close' to 404). Meaning enters at the next stage, through learned embeddings. Once trained, the model is tied to those exact IDs.",
+   "options": [
+    "They are reassigned at the start of every request, which is one reason why the same prompt can give different answers on different runs.",
+    "They are fixed by the tokenizer before training and are only labels; the meaning comes from each ID's learned embedding.",
+    "They are set during post-training, so a chat model and its own base model use different IDs for the same token.",
+    "They are learned during training, so tokens with similar meanings end up with nearby IDs such as 403 and 404."
+   ],
+   "answer": [
+    "B"
+   ]
+  },
+  {
+   "number": 4,
+   "chapter": 1,
+   "chapter_title": "What an LLM Does",
+   "unit": "Unit 1.1",
+   "type": "Reasoning",
+   "format": "Assertion-Reason",
+   "difficulty": "Difficult",
+   "stem": "",
+   "code": null,
+   "calc": null,
+   "explanation": "Both are true and R explains A: preference training pushes toward answers people rate highly, and raters can't always check them, so wrong answers can become more convincing. The chapter cites the GPT-4 technical report finding exactly this.",
+   "assertion": "Post-training can make a model's confidence a worse guide to whether its answer is right.",
+   "reason": "People rating responses reward clear, confident answers and cannot always verify the facts, so a confident style gets reinforced whether or not the answer is true.",
+   "options": [
+    "Both A and R are true, and R is the correct explanation of A",
+    "Both A and R are true, but R is NOT the correct explanation of A",
+    "A is true, R is false",
+    "A is false, R is true"
+   ],
+   "answer": [
+    "A"
+   ]
+  },
+  {
+   "number": 5,
+   "chapter": 1,
+   "chapter_title": "What an LLM Does",
+   "unit": "Unit 1.1",
+   "type": "Reasoning",
+   "format": "Code/output",
+   "difficulty": "Difficult",
+   "stem": "The toy generator is changed to always take the top token (greedy) instead of sampling. What does this code print?",
+   "code": "import numpy as np        # softmax() as defined in the Day 1 notes\nvocab = [\"the\", \"cat\", \"sat\", \"on\", \"mat\", \".\"]\ntoy_scores = {   # order: the, cat, sat, on, mat, .\n    \"the\": [-2.0,  2.0, -2.0, -2.0,  1.8, -2.0],\n    \"cat\": [-2.0, -2.0,  2.5, -2.0, -2.0,  0.5],\n    \"sat\": [-2.0, -2.0, -2.0,  3.0, -2.0, -2.0],\n    \"on\":  [ 3.0, -2.0, -2.0, -2.0, -2.0, -2.0],\n    \"mat\": [-2.0, -2.0,  0.5, -2.0, -2.0,  2.0],\n}\ntokens = [\"the\"]\nfor _ in range(12):                          # length cap\n    p = softmax(np.array(toy_scores[tokens[-1]]))\n    nxt = vocab[int(np.argmax(p))]           # greedy\n    tokens.append(nxt)\n    if nxt == \".\":\n        break\nprint(\" \".join(tokens))",
+   "calc": null,
+   "explanation": "Greedy always picks cat after “the” (2.0 > 1.8), so it never reaches mat or the stop token and cycles the → cat → sat → on until the 12-token cap: 1 prompt token + 12 = 13 words. Greedy makes the output repeatable, not sensible.",
+   "options": [
+    "`the mat .`",
+    "`the cat sat on the cat sat on the cat sat on the`",
+    "`the cat sat on the mat .`",
+    "`the cat sat on the cat sat on the cat sat on`"
+   ],
+   "answer": [
+    "B"
+   ]
+  },
+  {
+   "number": 6,
+   "chapter": 1,
+   "chapter_title": "What an LLM Does",
+   "unit": "Unit 1.1",
+   "type": "Numerical",
+   "format": "Single-correct",
+   "difficulty": "Difficult",
+   "stem": "Three tokens have logits A = 4.0, B = 2.0 and C = 1.0. After softmax, how many times more likely is A than B, and B than C?",
+   "code": null,
+   "calc": "P(A)/P(B) = e^(4 − 2) = e² ≈ 7.39;  P(B)/P(C) = e^(2 − 1) = e¹ ≈ 2.72",
+   "explanation": "Ratios of softmax probabilities depend on logit gaps: each extra point of gap multiplies the ratio by e ≈ 2.7. That is the 'widens the gaps' property: a 1-point lead already gives almost 3× the probability.",
+   "options": [
+    "About 7.4× and about 2.7×",
+    "About 2× and about 2× (ratios of the raw scores)",
+    "About 54.6× and about 7.4×",
+    "About 2× and about 1× (the differences between the scores)"
+   ],
+   "answer": [
+    "A"
+   ]
+  },
+  {
+   "number": 7,
+   "chapter": 1,
+   "chapter_title": "What an LLM Does",
+   "unit": "Unit 1.1",
+   "type": "Numerical",
+   "format": "Single-correct",
+   "difficulty": "Medium",
+   "stem": "In the toy generator, after the token “the” the scores are: the −2.0, cat 2.0, sat −2.0, on −2.0, mat 1.8, “.” −2.0. About what probability does softmax give to “cat”?",
+   "code": null,
+   "calc": "e^2.0 = 7.39, e^1.8 = 6.05, 4 × e^−2.0 = 0.54 → total 13.98 → 7.39 ÷ 13.98 ≈ 0.53",
+   "explanation": "Every vocabulary token gets a share, including the four low-scoring ones. Dropping them gives 55%; 43% is mat's probability; 50% assumes a 0.2 gap is negligible. A small gap still gives cat only a modest lead.",
+   "options": [
+    "About 43%",
+    "About 50%",
+    "About 53%",
+    "About 55%"
+   ],
+   "answer": [
+    "C"
+   ]
+  },
+  {
+   "number": 8,
+   "chapter": 1,
+   "chapter_title": "What an LLM Does",
+   "unit": "Unit 1.1",
+   "type": "Reasoning",
+   "format": "Multiple-correct",
+   "difficulty": "Medium",
+   "stem": "Why does softmax raise e to the power of each logit instead of dividing the raw scores by their total?",
+   "code": null,
+   "calc": null,
+   "explanation": "The chapter gives two reasons: positivity (raw logits can be negative) and widening the gaps (votes grow exponentially with the score). Softmax outputs always sum to 1, and sampling stays random whatever the probabilities are.",
+   "options": [
+    "It makes the output deterministic, so greedy decoding and sampling always pick the same token.",
+    "e^x is always positive, so negative logits still give valid probabilities.",
+    "It widens the gaps, so the favourite stands out: a 1-point lead gives almost 3× the probability.",
+    "It makes the probabilities add up to more than 1, which makes sampling easier."
+   ],
+   "answer": [
+    "B",
+    "C"
+   ]
+  },
+  {
+   "number": 9,
+   "chapter": 1,
+   "chapter_title": "What an LLM Does",
+   "unit": "Unit 1.1",
+   "type": "Scenario",
+   "format": "Single-correct",
+   "difficulty": "Medium",
+   "stem": "Model A has 8B parameters and Model B has 70B. Both are candidates for a narrow task: tagging lab-issue reports into 6 categories. What is the best approach, based on the chapter?",
+   "code": null,
+   "calc": null,
+   "explanation": "Bigger is not automatically better: more parameters bring more knowledge, but also more latency, cost and hardware. A smaller model can match a bigger one on a narrow task, so measure on your own examples. 14 GB is the classic slip (70 × 2 = 140 GB).",
+   "options": [
+    "Choose B: at 2 bytes per parameter it needs only about 14 GB, so it fits on the same hardware as A.",
+    "Test both on your own examples; if A is good enough, it wins on speed, cost and hardware (about 16 GB vs 140 GB).",
+    "Choose A: smaller models never hallucinate on narrow tasks, because they store fewer facts to confuse.",
+    "Choose B: more parameters mean more knowledge and better reasoning, so B gives better results on every task, narrow ones included."
+   ],
+   "answer": [
+    "B"
+   ]
+  },
+  {
+   "number": 10,
+   "chapter": 1,
+   "chapter_title": "What an LLM Does",
+   "unit": "Unit 1.1",
+   "type": "Numerical",
+   "format": "Single-correct",
+   "difficulty": "Medium",
+   "stem": "A school wants to run an open model locally on a GPU with 24 GB of memory, storing 2 bytes per parameter and keeping about 4 GB free for the KV cache and other overhead. Using memory ≈ parameters × bytes per parameter, what is the largest model that fits?",
+   "code": null,
+   "calc": "(24 GB − 4 GB) ÷ 2 bytes per parameter = 10 billion parameters",
+   "explanation": "Only 20 GB is available for weights, and each parameter takes 2 bytes. 12B ignores the headroom, 20B assumes 1 byte per parameter, and 40B multiplies instead of dividing (the same kind of slip as 70B × 2 = 14 GB).",
+   "options": [
+    "About 12B parameters",
+    "About 10B parameters",
+    "About 40B parameters",
+    "About 20B parameters"
+   ],
+   "answer": [
+    "B"
+   ]
+  },
+  {
+   "number": 11,
+   "chapter": 1,
+   "chapter_title": "What an LLM Does",
+   "unit": "Unit 1.1",
+   "type": "Reasoning",
+   "format": "Code/output",
+   "difficulty": "Difficult",
+   "stem": "`five_runs.py` ends with this summary. For the factual prompt (capital of Australia) it prints `factual: 5 distinct out of 5`. What can you correctly conclude?",
+   "code": "for label in PROMPTS:\n    texts = [r[\"text\"] for r in results if r[\"prompt\"] == label]\n    print(f\"{label:>10}: {len(set(texts))} distinct out of {RUNS}\")",
+   "calc": null,
+   "explanation": "`len(set(texts))` compares exact strings, so any change in wording counts as distinct. The chapter predicted exactly this: factual answers worded differently, all meaning Canberra. Variation in wording is harmless; variation in facts is the warning sign.",
+   "options": [
+    "The model gave a wrong capital in at least four of the five runs, since only one string can be right.",
+    "`set()` failed to remove duplicates because the texts contain newlines, so the true distinct count is 1.",
+    "Only that the five strings differ; answers worded differently but all saying Canberra still count as distinct.",
+    "The facts changed between runs, which is the cheap warning sign of hallucination that the chapter describes for this script."
+   ],
+   "answer": [
+    "C"
+   ]
+  },
+  {
+   "number": 12,
+   "chapter": 1,
+   "chapter_title": "What an LLM Does",
+   "unit": "Unit 1.1",
+   "type": "Theory",
+   "format": "Single-correct",
+   "difficulty": "Difficult",
+   "stem": "Which statement about the KV cache is correct?",
+   "code": null,
+   "calc": null,
+   "explanation": "The KV cache is like memoization: it trades memory for speed so only the new token needs fresh work. It does not combine sub-results (the DP difference), does not parallelise decoding (answers are still produced one token at a time), and is not an answer cache.",
+   "options": [
+    "It lets the model write many answer tokens in parallel, which is why long answers take about as long as long questions.",
+    "Like a full dynamic-programming table, it combines saved sub-results into bigger answers, which is what makes the model's answers more accurate.",
+    "It saves the work for earlier tokens so only the new token needs fresh computation; it grows with the context, trading memory for speed.",
+    "It stores whole previous answers, so a repeated prompt is answered from the cache without running the model's layers."
+   ],
+   "answer": [
+    "C"
+   ]
+  },
+  {
+   "number": 13,
+   "chapter": 1,
+   "chapter_title": "What an LLM Does",
+   "unit": "Unit 1.1",
+   "type": "Theory",
+   "format": "Multiple-correct",
+   "difficulty": "Difficult",
+   "stem": "Which statements correctly explain why an LLM is not a database, a search engine or a fixed program?",
+   "code": null,
+   "calc": null,
+   "explanation": "Lossy parameters (not stored rows) explain wrong-but-close facts, and learned numbers + sampling (not rules) explain wording sensitivity. The model cannot go online: the app gives it a search tool. It also generalises to sentences it never saw, which is exactly why it can invent things.",
+   "options": [
+    "Small wording changes can change the answer, because behaviour comes from learned numbers plus the sampling dice roll, not from written if/else rules.",
+    "Because it stores no rows, it can only output sentences that appeared word for word in its training data.",
+    "When a chat app shows today's web results, the model itself went online while generating the answer.",
+    "It can get a fact slightly wrong even if every training document stated it correctly, because what it learned is stored as compressed, lossy patterns in its parameters."
+   ],
+   "answer": [
+    "A",
+    "D"
+   ]
+  },
+  {
+   "number": 14,
+   "chapter": 1,
+   "chapter_title": "What an LLM Does",
+   "unit": "Unit 1.1",
+   "type": "Numerical",
+   "format": "Single-correct",
+   "difficulty": "Difficult",
+   "stem": "The toy model had 42 parameters: an embedding table (6 tokens × 3 numbers), output weights (each of the 6 scores uses 3 numbers × its own 3 knobs) and one bias per token. With the same design, how many parameters would a toy model with a 10-token vocabulary and 4-number embeddings have?",
+   "code": null,
+   "calc": "Embeddings 10 × 4 = 40; output weights 10 × 4 = 40; biases 10 → 40 + 40 + 10 = 90",
+   "explanation": "Both the embedding table and the output weights scale as vocabulary × embedding length, and there is one bias per vocabulary token. 80 forgets the biases, 84 uses 4 biases (one per embedding number), and 66 computes the output weights as 4 × 4.",
+   "options": [
+    "66",
+    "84",
+    "80",
+    "90"
+   ],
+   "answer": [
+    "D"
+   ]
+  },
+  {
+   "number": 15,
+   "chapter": 1,
+   "chapter_title": "What an LLM Does",
+   "unit": "Unit 1.1",
+   "type": "Reasoning",
+   "format": "Assertion-Reason",
+   "difficulty": "Difficult",
+   "stem": "",
+   "code": null,
+   "calc": null,
+   "explanation": "A is true: each step was locally likely, the whole sentence is nonsense, and it stopped only at the 12-token cap. R is false: real LLMs do use the whole context, but they still only ask “what's a likely next token?” and never check truth, which is why fluent, confident, wrong answers are expected.",
+   "assertion": "In the toy generator, run 4 produced “the cat sat on the cat sat on the mat sat on the”, even though every token was a likely choice given the token before it.",
+   "reason": "Because a real LLM scores the next token using the whole context instead of only the last token, it cannot produce text that is fluent but wrong overall.",
+   "options": [
+    "Both A and R are true, and R is the correct explanation of A",
+    "Both A and R are true, but R is NOT the correct explanation of A",
+    "A is true, R is false",
+    "A is false, R is true"
+   ],
+   "answer": [
+    "C"
+   ]
+  },
+  {
+   "number": 16,
+   "chapter": 1,
+   "chapter_title": "What an LLM Does",
+   "unit": "Unit 1.1",
+   "type": "Scenario",
+   "format": "Single-correct",
+   "difficulty": "Difficult",
+   "stem": "In the five-runs Try it, the “unknowable” prompt (a 2019 paper on LLMs in Indian classrooms) returns five different titles and author lists, each stated as confidently as “Canberra”. What is the best interpretation?",
+   "code": null,
+   "calc": null,
+   "explanation": "The model looks nothing up; with no real paper behind the prompt, probability is spread across many plausible titles, so sampling picks different ones. Changing facts is a heuristic warning sign. Consistency is not correctness: greedy would just repeat one invented title.",
+   "options": [
+    "The paper exists, and the variation comes from the tokenizer splitting the prompt into different tokens on each run.",
+    "The model searched a different database on each run, so the title that appears most often across runs is the real one.",
+    "Sampling added noise to a correct answer; with greedy decoding, the single title it then returns every time will be the real, published paper.",
+    "Facts changing between runs is a cheap warning sign of hallucination, so check every title on Google Scholar before believing any of them."
+   ],
+   "answer": [
+    "D"
+   ]
+  },
+  {
+   "number": 17,
+   "chapter": 1,
+   "chapter_title": "What an LLM Does",
+   "unit": "Unit 1.1",
+   "type": "Scenario",
+   "format": "Single-correct",
+   "difficulty": "Medium",
+   "stem": "While tidying `genai_models.py`, a student moves `load_dotenv()` so it runs after `client = genai.Client()`. The key exists only in the `.env` file, not as a system environment variable. What happens?",
+   "code": null,
+   "calc": null,
+   "explanation": "`genai.Client()` reads real environment variables, not `.env` files; `load_dotenv()` is what copies the file into the environment. In the Day 1 error table, “Missing key inputs” means exactly this ordering mistake. API_KEY_INVALID means the key loaded but is wrong.",
+   "options": [
+    "`genai.Client()` fails with “Missing key inputs”, because the `.env` file hasn't been loaded into the environment yet.",
+    "It fails with “400 … API_KEY_INVALID”, because the key was read before loading, so it must be copied again from AI Studio.",
+    "It prints a warning that both GOOGLE_API_KEY and GEMINI_API_KEY are set, then carries on using GOOGLE_API_KEY.",
+    "It runs normally, because `genai.Client()` reads the `.env` file itself when no environment variable is set."
+   ],
+   "answer": [
+    "A"
+   ]
+  },
+  {
+   "number": 18,
+   "chapter": 1,
+   "chapter_title": "What an LLM Does",
+   "unit": "Unit 1.1",
+   "type": "Theory",
+   "format": "Single-correct",
+   "difficulty": "Difficult",
+   "stem": "A base model is sent “What is the capital of France?” and replies “What is the capital of Germany?”. Which explanation is correct?",
+   "code": null,
+   "calc": null,
+   "explanation": "A base model is a text continuer: after a quiz question, another quiz question is a likely continuation. Post-training (instruction tuning + RLHF, plus user/assistant role markers) changes behaviour so it answers, but it shapes style, not truth or fact-checking.",
+   "options": [
+    "The base model lacks this fact; post-training adds factual knowledge such as capitals, which is why chat models answer correctly.",
+    "Pretraining only taught it to continue likely text, and quiz pages put questions after questions; post-training is what teaches it to respond.",
+    "Its sampling is too random at the default temperature; switching to greedy decoding would make the base model answer the question directly.",
+    "Its tokenizer never saw question marks during pretraining; post-training retrains the tokenizer so that questions are recognised."
+   ],
+   "answer": [
+    "B"
+   ]
+  },
+  {
+   "number": 19,
+   "chapter": 1,
+   "chapter_title": "What an LLM Does",
+   "unit": "Unit 1.1",
+   "type": "Scenario",
+   "format": "Multiple-correct",
+   "difficulty": "Difficult",
+   "stem": "A bot will answer parents' questions about this year's Annual Day schedule. Which of these steps reduce hallucinations, according to the chapter?",
+   "code": null,
+   "calc": null,
+   "explanation": "Giving the facts, allowing “I don't know” and asking for checkable citations are three of the six methods taught. A bigger model cannot know this year's school schedule at all: it was never in the training data, and the model looks nothing up.",
+   "options": [
+    "Say explicitly that “I don't know” is an acceptable answer.",
+    "Put the official schedule in the prompt and tell the model to answer only from it.",
+    "Use a model with more parameters, because a bigger model stores the school's schedule more accurately.",
+    "Ask it to cite the part of the schedule it used, then check that citation."
+   ],
+   "answer": [
+    "A",
+    "B",
+    "D"
+   ]
+  },
+  {
+   "number": 20,
+   "chapter": 1,
+   "chapter_title": "What an LLM Does",
+   "unit": "Unit 1.1",
+   "type": "Theory",
+   "format": "Assertion-Reason",
+   "difficulty": "Medium",
+   "stem": "",
+   "code": null,
+   "calc": null,
+   "explanation": "A is false: greedy gives the model's most likely answer, which can be wrong every time (consistent ≠ correct). R is true: that is the definition of greedy decoding.",
+   "assertion": "Switching from sampling to greedy decoding guarantees that the model's answer is correct.",
+   "reason": "Greedy decoding always picks the token with the highest probability at each step.",
+   "options": [
+    "Both A and R are true, and R is the correct explanation of A",
+    "Both A and R are true, but R is NOT the correct explanation of A",
+    "A is true, R is false",
+    "A is false, R is true"
+   ],
+   "answer": [
+    "D"
+   ]
+  },
+  {
+   "number": 21,
+   "chapter": 2,
+   "chapter_title": "Tokens, Context and Latency",
+   "unit": "Unit 1.2",
+   "type": "Scenario",
+   "format": "Single-correct",
+   "difficulty": "Medium",
+   "stem": "A model has an 8,000-token context window shared by input and answer. A request holds a 600-token system instruction, 3 examples of 450 tokens each, a 5,200-token document and a 150-token question. How much room is left for the answer, and what is the fewest number of examples you must remove to allow a 1,200-token answer?",
+   "code": null,
+   "calc": "600 + 3 × 450 + 5,200 + 150 = 7,300 → 8,000 − 7,300 = 700. Need 500 more: one example frees 450 (not enough), two free 900",
+   "explanation": "Everything, including the answer, shares one window. Removing one example gives only 1,150 tokens of room, still short of 1,200. (Sending only the relevant part of the document is another way to free space.)",
+   "options": [
+    "1,150 tokens; remove 1 example",
+    "700 tokens; remove 1 example",
+    "700 tokens; remove 2 examples",
+    "850 tokens; remove 1 example"
+   ],
+   "answer": [
+    "C"
+   ]
+  },
+  {
+   "number": 22,
+   "chapter": 2,
+   "chapter_title": "Tokens, Context and Latency",
+   "unit": "Unit 1.2",
+   "type": "Theory",
+   "format": "Single-correct",
+   "difficulty": "Medium",
+   "stem": "Gemma's tokenizer has a vocabulary of about 256K tokens. Which statement correctly separates vocabulary size from the context window?",
+   "code": null,
+   "calc": null,
+   "explanation": "These are two unrelated numbers: the dictionary of token types vs the capacity of one request. “Stops at vocab size” is true only while building the tokenizer; when using it, the whole text is always split. Gemini's vocabulary size isn't documented exactly.",
+   "options": [
+    "When a text is tokenized, splitting stops once the vocabulary size is reached, so longer texts are cut off at about 256K tokens.",
+    "They are the same number for Gemini models: 1,048,576 tokens of vocabulary and 1,048,576 tokens of context.",
+    "Vocabulary size is how many different tokens the tokenizer knows; the context window is how many tokens one request can hold.",
+    "A bigger vocabulary means a bigger context window, because every vocabulary entry needs its own slot in the window."
+   ],
+   "answer": [
+    "C"
+   ]
+  },
+  {
+   "number": 23,
+   "chapter": 2,
+   "chapter_title": "Tokens, Context and Latency",
+   "unit": "Unit 1.2",
+   "type": "Numerical",
+   "format": "Code/output",
+   "difficulty": "Difficult",
+   "stem": "This is the cost part of `token_cost_latency.py`, applied to the Hindi paragraph. What does it print, and what does it leave out?",
+   "code": "PRICE_IN_PER_M, PRICE_OUT_PER_M = 1.50, 9.00   # 3.5 Flash, $ per 1M\nN_REQUESTS = 10_000\ntokens, out_tok, think_tok = 94, 150, 400\n\ninput_cost  = tokens  * N_REQUESTS * PRICE_IN_PER_M  / 1_000_000\noutput_cost = out_tok * N_REQUESTS * PRICE_OUT_PER_M / 1_000_000\nprint(f\"${input_cost:.2f}  ${output_cost:.2f}\")",
+   "calc": "94 × 10,000 × 1.50 / 1M = $1.41;  150 × 10,000 × 9 / 1M = $13.50;  (150 + 400) × 10,000 × 9 / 1M = $49.50",
+   "explanation": "The script assumes 150 visible tokens and no thinking. Thinking is billed at the output price, so it multiplies the output cost by about 3.7×, and output + thinking dominates the bill.",
+   "options": [
+    "`$1.41  $13.50`: `think_tok` is never used, so the real output cost would be $49.50.",
+    "`$14.10  $135.00`: the prices are per 1,000 tokens, so both costs are 10× higher.",
+    "`$1.41  $13.50`: this is the full bill, because thinking tokens are not billed.",
+    "`$1.41  $49.50`: the output cost already includes the 400 thinking tokens."
+   ],
+   "answer": [
+    "A"
+   ]
+  },
+  {
+   "number": 24,
+   "chapter": 2,
+   "chapter_title": "Tokens, Context and Latency",
+   "unit": "Unit 1.2",
+   "type": "Scenario",
+   "format": "Single-correct",
+   "difficulty": "Difficult",
+   "stem": "After 40 turns, a study bot forgets “I'm in Class 7, explain simply” from turn 1 and gives Class 10 answers. The next week, in a new chat, it doesn't know the student's class at all. Which diagnosis and fixes are right?",
+   "code": null,
+   "calc": null,
+   "explanation": "40 turns (~20–30k tokens) fit easily in 1M; the instruction lost attention in the middle. Across chats, the model has no memory: long-term memory is save → retrieve → inject, built by the app.",
+   "options": [
+    "(1) The line is buried mid-history: move it into the system instructions. (2) A new chat starts empty: save the class, then retrieve and inject it.",
+    "Both happen because 40 turns exceed Gemini's 1M-token window; summarising the history every 10 turns fixes both problems.",
+    "The model's parameters gradually forget older facts during a chat, so fine-tune it on the student's profile every week.",
+    "(1) Temperature drift over long chats: set T = 0 to keep it on track. (2) At the end of each chat, ask the model to remember the student's class."
+   ],
+   "answer": [
+    "A"
+   ]
+  },
+  {
+   "number": 25,
+   "chapter": 2,
+   "chapter_title": "Tokens, Context and Latency",
+   "unit": "Unit 1.2",
+   "type": "Reasoning",
+   "format": "Single-correct",
+   "difficulty": "Medium",
+   "stem": "A request has a 2,000-token input and a 300-token answer at 150 tokens/s. Which change adds more time, doubling the input to 4,000 tokens or doubling the answer to 600 tokens, and why?",
+   "code": null,
+   "calc": "Extra answer time = 300 ÷ 150 = 2 s",
+   "explanation": "Prefill is one big parallel matrix multiplication; each output token needs its own sequential step. That is why long answers take longer than long questions. (The KV cache keeps decode steps affordable; it is not rebuilt each step.)",
+   "options": [
+    "Neither changes much, because TTFT is fixed network time and output speed is constant.",
+    "About the same either way, because every token, input or output, needs one full pass through the model.",
+    "Doubling the input adds more, because the KV cache must be rebuilt for every output token it serves.",
+    "Doubling the answer (about 2 s more): decoding is sequential, while prefill reads the input in parallel."
+   ],
+   "answer": [
+    "D"
+   ]
+  },
+  {
+   "number": 26,
+   "chapter": 2,
+   "chapter_title": "Tokens, Context and Latency",
+   "unit": "Unit 1.2",
+   "type": "Reasoning",
+   "format": "Assertion-Reason",
+   "difficulty": "Difficult",
+   "stem": "",
+   "code": null,
+   "calc": null,
+   "explanation": "Both are true, but R does not explain A. A is explained by few learned Hindi merges (3-byte Devanagari characters falling back toward one token per character or byte). R is a measurement on a different, newer multilingual tokenizer that closes most of that gap.",
+   "assertion": "The same Hindi paragraph can cost several times more tokens than its English version on an older English-heavy tokenizer.",
+   "reason": "On Gemini, your Try it measured Hindi at only 1.24× the English token count.",
+   "options": [
+    "Both A and R are true, and R is the correct explanation of A",
+    "Both A and R are true, but R is NOT the correct explanation of A",
+    "A is true, R is false",
+    "A is false, R is true"
+   ],
+   "answer": [
+    "B"
+   ]
+  },
+  {
+   "number": 27,
+   "chapter": 2,
+   "chapter_title": "Tokens, Context and Latency",
+   "unit": "Unit 1.2",
+   "type": "Theory",
+   "format": "Multiple-correct",
+   "difficulty": "Difficult",
+   "stem": "Which statements about hidden thinking tokens on Gemini are correct?",
+   "code": null,
+   "calc": null,
+   "explanation": "Thinking tokens are billed as output (`thoughts_token_count`), sit inside TTFT and come out of the output cap. Hidden thinking is usually not sent back in full; Gemini passes back only a compact encrypted “thought signature”.",
+   "options": [
+    "They are billed at the output price, even though you never see them.",
+    "They are sent back in full as input on every later turn, so they also inflate the next requests' input bills.",
+    "They are generated before the first visible word, so they add to the time to first token.",
+    "They count toward the output-token cap."
+   ],
+   "answer": [
+    "A",
+    "C",
+    "D"
+   ]
+  },
+  {
+   "number": 28,
+   "chapter": 2,
+   "chapter_title": "Tokens, Context and Latency",
+   "unit": "Unit 1.2",
+   "type": "Theory",
+   "format": "Assertion-Reason",
+   "difficulty": "Difficult",
+   "stem": "",
+   "code": null,
+   "calc": null,
+   "explanation": "A is false: the correction lives only in that chat's context; the parameters never change during use. R is true, and it is actually the reason A fails: nothing carries over beyond what the app re-sends.",
+   "assertion": "If you correct a model's wrong answer in your chat, other users of the same model get the corrected answer from then on.",
+   "reason": "The API is stateless: the app re-sends the whole conversation on every turn, and the model keeps nothing between requests.",
+   "options": [
+    "Both A and R are true, and R is the correct explanation of A",
+    "Both A and R are true, but R is NOT the correct explanation of A",
+    "A is true, R is false",
+    "A is false, R is true"
+   ],
+   "answer": [
+    "D"
+   ]
+  },
+  {
+   "number": 29,
+   "chapter": 2,
+   "chapter_title": "Tokens, Context and Latency",
+   "unit": "Unit 1.2",
+   "type": "Theory",
+   "format": "Single-correct",
+   "difficulty": "Difficult",
+   "stem": "A BPE tokenizer is trained on the tiny corpus “low lower lowest” and learns the merges l + o → “lo”, then lo + w → “low”. How is the unseen word “slowest” tokenized, and what does this show?",
+   "code": null,
+   "calc": null,
+   "explanation": "BPE starts from bytes and applies learned merges wherever they fit, so known pieces (“low”, “est”) are reused inside new words. That is why there is no unknown token, only a token tax: more pieces, more cost.",
+   "options": [
+    "s + low + est: nothing is ever unknown; rare or unseen words just cost more pieces.",
+    "As slow + est, because BPE merges whole dictionary words before suffixes.",
+    "As a single [UNK] token, because “slowest” never appeared in the training corpus.",
+    "As seven single characters, because merges are applied only to words seen during training."
+   ],
+   "answer": [
+    "A"
+   ]
+  },
+  {
+   "number": 30,
+   "chapter": 2,
+   "chapter_title": "Tokens, Context and Latency",
+   "unit": "Unit 1.2",
+   "type": "Reasoning",
+   "format": "Code/output",
+   "difficulty": "Difficult",
+   "stem": "These are the numbers from your Run A short answer. What does the code print, and which formula should you trust?",
+   "code": "ttft, total = 5.22, 5.23            # seconds\nout_tok, think_tok = 34, 392\n\nspeed_a = out_tok / (total - ttft)              # original formula\nspeed_b = (out_tok + think_tok) / total         # fixed formula\nprint(round(speed_a), round(speed_b, 1))",
+   "calc": "34 ÷ (5.23 − 5.22) = 34 ÷ 0.01 ≈ 3,400;  (34 + 392) ÷ 5.23 ≈ 81.5",
+   "explanation": "Dividing by a near-zero gap blows up (your real run showed 26,370 tok/s). Almost the whole wait was before the first visible token (thinking + network/queue), so the fixed formula counts thinking + output over the total time.",
+   "options": [
+    "It raises ZeroDivisionError, because total − TTFT is exactly 0 for these values.",
+    "`3400 81.5`: `speed_a` is an artifact of total − TTFT ≈ 0; trust `speed_b`.",
+    "`3400 81.5`: `speed_a` is the true decode speed of the visible answer; trust it.",
+    "`7 81.5`: `speed_a` divides 34 by the whole 5.23 s, so it is the lower number."
+   ],
+   "answer": [
+    "B"
+   ]
+  },
+  {
+   "number": 31,
+   "chapter": 2,
+   "chapter_title": "Tokens, Context and Latency",
+   "unit": "Unit 1.2",
+   "type": "Scenario",
+   "format": "Single-correct",
+   "difficulty": "Medium",
+   "stem": "Users of a homework helper on medium thinking complain: “Nothing appears for about 16 s, then the answer comes quickly.” Which change actually cuts the wait, rather than just hiding it?",
+   "code": null,
+   "calc": null,
+   "explanation": "The 16 s is hidden thinking written before the first visible word, so only less thinking shortens TTFT (AA figures: 0.87 s minimal vs 16.04 s medium). Streaming and indicators make the wait feel shorter; prefill of a short question is a fraction of a second.",
+   "options": [
+    "Show a “thinking…” indicator so users know the model is working.",
+    "Shorten the users' questions, since reading the input causes most of the 16 s.",
+    "Turn on streaming, which removes the 16 s before the first token.",
+    "Lower the thinking level to minimal or low for simple questions."
+   ],
+   "answer": [
+    "D"
+   ]
+  },
+  {
+   "number": 32,
+   "chapter": 2,
+   "chapter_title": "Tokens, Context and Latency",
+   "unit": "Unit 1.2",
+   "type": "Reasoning",
+   "format": "Single-correct",
+   "difficulty": "Difficult",
+   "stem": "In your Try it, Hinglish (Latin letters) cost 1.20× English, almost as much as Hindi in Devanagari (1.24×). What is the best explanation?",
+   "code": null,
+   "calc": null,
+   "explanation": "A tokenizer gives single tokens to pieces it saw often. Latin letters are 1 byte each, so bytes aren't the cause; unfamiliar letter sequences are. The Try it note: familiarity to the tokenizer matters, not script.",
+   "options": [
+    "Gemini adds a fixed surcharge of tokens to every non-English request, whatever script it uses.",
+    "The tokenizer switches to a slower character-by-character mode whenever it detects mixed-language input inside a single sentence.",
+    "Hinglish is stored as 3-byte UTF-8 characters, just like Devanagari, so it costs the same per character.",
+    "Familiarity matters, not script: romanized words like “kya” aren't common pieces in the tokenizer's training mix, so they split more."
+   ],
+   "answer": [
+    "D"
+   ]
+  },
+  {
+   "number": 33,
+   "chapter": 2,
+   "chapter_title": "Tokens, Context and Latency",
+   "unit": "Unit 1.2",
+   "type": "Theory",
+   "format": "Assertion-Reason",
+   "difficulty": "Medium",
+   "stem": "",
+   "code": null,
+   "calc": null,
+   "explanation": "Both are true and R explains A: prefill processes all input tokens at once, but token 51 can't start until token 50 is chosen, so every output token costs a full pass and more GPU time.",
+   "assertion": "On most LLM APIs an output token costs more than an input token (6× on Gemini 3.5 Flash).",
+   "reason": "The input is read in one parallel pass, while each output token needs its own sequential pass through every layer.",
+   "options": [
+    "Both A and R are true, and R is the correct explanation of A",
+    "Both A and R are true, but R is NOT the correct explanation of A",
+    "A is true, R is false",
+    "A is false, R is true"
+   ],
+   "answer": [
+    "A"
+   ]
+  },
+  {
+   "number": 34,
+   "chapter": 2,
+   "chapter_title": "Tokens, Context and Latency",
+   "unit": "Unit 1.2",
+   "type": "Numerical",
+   "format": "Single-correct",
+   "difficulty": "Medium",
+   "stem": "With no thinking, a request has TTFT ≈ 0.9 s (network + queue + prefill) and a 450-token answer streamed at 150 tokens/s. With low thinking, the model also writes about 340 thinking tokens at the same speed. Roughly what is the total time with low thinking?",
+   "code": null,
+   "calc": "TTFT = 0.9 + 340 ÷ 150 ≈ 3.17 s; total = 3.17 + 450 ÷ 150 = 3.17 + 3.0 ≈ 6.2 s",
+   "explanation": "Thinking is generated before the first visible word, so it sits inside TTFT; then the answer streams. 3.9 s ignores thinking, 3.2 s forgets the answer, and 8.4 s counts the thinking time twice (the slip from the Day 3 recap).",
+   "options": [
+    "About 3.2 s",
+    "About 3.9 s",
+    "About 6.2 s",
+    "About 8.4 s"
+   ],
+   "answer": [
+    "C"
+   ]
+  },
+  {
+   "number": 35,
+   "chapter": 2,
+   "chapter_title": "Tokens, Context and Latency",
+   "unit": "Unit 1.2",
+   "type": "Numerical",
+   "format": "Single-correct",
+   "difficulty": "Difficult",
+   "stem": "A notice is 400 tokens in English; its Hindi version costs 1.24× as many tokens (your Try it ratio). Each request also returns a 150-token English reply. On Gemini 3.5 Flash ($1.50 / $9.00 per 1M), by about how much does sending the Hindi version raise the cost of one request?",
+   "code": null,
+   "calc": "English: 400 × $1.5/1M + 150 × $9/1M = $0.00060 + $0.00135 = $0.00195. Hindi: 496 × $1.5/1M + $0.00135 = $0.002094 → +7.4%",
+   "explanation": "The token tax applies only to the input here, and the reply costs much more per token, so a 24% input increase moves the total bill by only about 7%. 30.8% is just the input's share of the English bill.",
+   "options": [
+    "About 30.8%",
+    "About 24%",
+    "About 7.4%",
+    "About 0.24%"
+   ],
+   "answer": [
+    "C"
+   ]
+  },
+  {
+   "number": 36,
+   "chapter": 2,
+   "chapter_title": "Tokens, Context and Latency",
+   "unit": "Unit 1.2",
+   "type": "Numerical",
+   "format": "Single-correct",
+   "difficulty": "Difficult",
+   "stem": "A tutor bot on Gemini 3.5 Flash ($1.50 per 1M input, $9.00 per 1M output including thinking) sends 800 system + 1,000 chapter + 200 question tokens per request, and gets 300 visible answer tokens + 500 thinking tokens. At 1,500 requests a day, what is the daily cost?",
+   "code": null,
+   "calc": "Input 2,000 × $1.50/1M = $0.0030; output (300 + 500) × $9/1M = $0.0072; $0.0102 × 1,500 = $15.30",
+   "explanation": "Thinking is billed at the output price, so it must be added to the visible answer. $8.55 leaves thinking out, $9.68 prices thinking as input, and $28.80 swaps the two prices.",
+   "options": [
+    "$28.80",
+    "$15.30",
+    "$9.68",
+    "$8.55"
+   ],
+   "answer": [
+    "B"
+   ]
+  },
+  {
+   "number": 37,
+   "chapter": 2,
+   "chapter_title": "Tokens, Context and Latency",
+   "unit": "Unit 1.2",
+   "type": "Scenario",
+   "format": "Multiple-correct",
+   "difficulty": "Difficult",
+   "stem": "You must answer one question from a 60-page handbook (~30k tokens). Which practices does the chapter recommend?",
+   "code": null,
+   "calc": null,
+   "explanation": "Models attend most to the start and end, so the question goes after a long document (Google's guidance). Selecting relevant parts is better-chosen context. Old notices are distractors, and the middle is where facts get missed.",
+   "options": [
+    "Add all related notices from earlier years too, since a 1M window means extra text improves recall.",
+    "If the answer lives in a few pages, send only those sections.",
+    "Put the question after the document, at the very end of the prompt.",
+    "Place the key instruction in the middle of the document so it is surrounded by context."
+   ],
+   "answer": [
+    "B",
+    "C"
+   ]
+  },
+  {
+   "number": 38,
+   "chapter": 2,
+   "chapter_title": "Tokens, Context and Latency",
+   "unit": "Unit 1.2",
+   "type": "Scenario",
+   "format": "Single-correct",
+   "difficulty": "Medium",
+   "stem": "For a parent fee-question bot you have: the current fee circular (≈2k tokens), last year's circular (≈2k), a 300-page handbook (≈150k) and two years of WhatsApp announcements (≈80k). A colleague says, “Gemini takes 1M tokens, just send everything.” What is the best response?",
+   "code": null,
+   "calc": null,
+   "explanation": "“Under the limit” is not the test. More text adds cost and latency, buries facts in the middle, and stale look-alike text can be worse than nothing. Better-chosen context means right, current and relevant.",
+   "options": [
+    "Send nothing: fee rules are standard across schools, so the model's training knowledge is enough.",
+    "Send both circulars, so the model can compare the two years and reliably pick the newer fee figures.",
+    "Agree: 234k tokens is well under the 1M limit, and giving the model more context always improves its accuracy on fee questions.",
+    "Disagree: send the current circular plus fee sections found by search; everything is ~100× the cost and adds distractors."
+   ],
+   "answer": [
+    "D"
+   ]
+  },
+  {
+   "number": 39,
+   "chapter": 2,
+   "chapter_title": "Tokens, Context and Latency",
+   "unit": "Unit 1.2",
+   "type": "Reasoning",
+   "format": "Multiple-correct",
+   "difficulty": "Medium",
+   "stem": "Which statements about long inputs are supported by the chapter?",
+   "code": null,
+   "calc": null,
+   "explanation": "Lost in the middle (U-shape) and context rot on multi-fact tasks are both established. MRCR v2 fell from 72.2% at 128k to 21.3% at 1M. Stale look-alike text is a distractor that can produce confident wrong answers.",
+   "options": [
+    "Google's MRCR v2 figures for 3.5 Flash-Lite show 8-fact accuracy was about the same at 128k and at 1M tokens.",
+    "In the 2023 “Lost in the middle” tests, accuracy was U-shaped: highest when the key fact sat at the start or the end.",
+    "Newer models pass simple one-fact needle tests, but finding and combining several facts still gets worse as inputs grow.",
+    "A stale look-alike notice is harmless, because the model always prefers the most recent date."
+   ],
+   "answer": [
+    "B",
+    "C"
+   ]
+  },
+  {
+   "number": 40,
+   "chapter": 2,
+   "chapter_title": "Tokens, Context and Latency",
+   "unit": "Unit 1.2",
+   "type": "Numerical",
+   "format": "Single-correct",
+   "difficulty": "Difficult",
+   "stem": "A chat app re-sends the whole conversation every turn. Each turn has a 100-token system instruction, a 150-token question and a 250-token answer. How many input tokens are billed in total over the first 8 turns?",
+   "code": null,
+   "calc": "Turn n input = 100 + 150n + 250(n − 1). Sum for n = 1…8 = 800 + 150 × 36 + 250 × 28 = 800 + 5,400 + 7,000 = 13,200",
+   "explanation": "Every turn pays again for all earlier questions and answers plus the system text. 3,050 is turn 8 alone, 12,400 forgets the system instruction sent each turn, and 15,200 wrongly includes the current turn's answer as input.",
+   "options": [
+    "13,200",
+    "15,200",
+    "12,400",
+    "3,050"
+   ],
+   "answer": [
+    "A"
+   ]
+  },
+  {
+   "number": 41,
+   "chapter": 3,
+   "chapter_title": "Images, Audio and PDFs",
+   "unit": "Unit 1.3",
+   "type": "Theory",
+   "format": "Multiple-correct",
+   "difficulty": "Difficult",
+   "stem": "Which statements about PDFs are correct?",
+   "code": null,
+   "calc": null,
+   "explanation": "Digital PDFs carry real text; Gemini 3 renders each page as an image (and also gets the embedded text of digital PDFs). A searchable PDF is a scan with an OCR layer that can contain misreads (8B → 88). A vision model does OCR + understanding in one step but can still misread or invent.",
+   "options": [
+    "A digital PDF stores the actual characters and their positions, so its text can be extracted exactly.",
+    "Sending a scanned page to a vision model avoids misreads, because no separate OCR step is involved.",
+    "A searchable PDF's hidden text layer is exact, because it was made from the original characters.",
+    "On Gemini 3 and later, every PDF page is rendered as an image, even for digital PDFs."
+   ],
+   "answer": [
+    "A",
+    "D"
+   ]
+  },
+  {
+   "number": 42,
+   "chapter": 3,
+   "chapter_title": "Images, Audio and PDFs",
+   "unit": "Unit 1.3",
+   "type": "Reasoning",
+   "format": "Single-correct",
+   "difficulty": "Medium",
+   "stem": "A digital annual report contains a bar chart with no number labels. The question is, “In which year did the pass % drop?” What should you send?",
+   "code": null,
+   "calc": null,
+   "explanation": "Extraction gives the axis labels and title, not the bars. A trend is a strength of vision models, so a cropped, medium image suffices. Exact values read off unlabelled bars are only estimates.",
+   "options": [
+    "Both text and image, because the extracted text contains the bar heights as numbers.",
+    "A cropped image of just that chart at medium resolution, because the bar heights don't exist as text.",
+    "The whole page at ultra-high resolution, so the model can read the exact values straight off the bars.",
+    "The extracted text, because text is always cheaper and more accurate than an image."
+   ],
+   "answer": [
+    "B"
+   ]
+  },
+  {
+   "number": 43,
+   "chapter": 3,
+   "chapter_title": "Images, Audio and PDFs",
+   "unit": "Unit 1.3",
+   "type": "Numerical",
+   "format": "Single-correct",
+   "difficulty": "Medium",
+   "stem": "A ViT-style encoder cuts a 224×224 image into 16×16 patches, giving 196 tokens. How many patch tokens would a 336×448 image give?",
+   "code": null,
+   "calc": "336 ÷ 16 = 21 across; 448 ÷ 16 = 28 down → 21 × 28 = 588",
+   "explanation": "Count patches along each side and multiply. 784 treats the image as 448×448, 441 as 336×336, and 392 uses 14 (from 224) instead of 21. Bigger images mean many more patches, which is why they cost more on encoders like this.",
+   "options": [
+    "588",
+    "784",
+    "392",
+    "441"
+   ],
+   "answer": [
+    "A"
+   ]
+  },
+  {
+   "number": 44,
+   "chapter": 3,
+   "chapter_title": "Images, Audio and PDFs",
+   "unit": "Unit 1.3",
+   "type": "Numerical",
+   "format": "Code/output",
+   "difficulty": "Difficult",
+   "stem": "This code prices the real Day 3 request (the chart sent as an image) using `usage.prompt_tokens_details`. What does it print?",
+   "code": "PRICE_IN, PRICE_OUT = 1.50, 9.00              # $ per 1M tokens (3.5 Flash)\ndetails = {\"TEXT\": 28, \"IMAGE\": 1092}         # input split by modality\nout_tok, think_tok = 30, 103\n\nin_tok = sum(details.values())\ncost = (in_tok * PRICE_IN + (out_tok + think_tok) * PRICE_OUT) / 1_000_000\nprint(in_tok, f\"{cost:.6f}\")",
+   "calc": "in = 28 + 1,092 = 1,120 → $0.001680; out + think = 133 × $9/1M = $0.001197; total $0.002877",
+   "explanation": "Image and text input are billed at the same input price, and thinking at the output price. 0.002835 forgets the 28 text tokens, 0.001950 leaves out thinking, and 0.011277 prices everything as output.",
+   "options": [
+    "`1120 0.001950`",
+    "`1092 0.002835`",
+    "`1120 0.011277`",
+    "`1120 0.002877`"
+   ],
+   "answer": [
+    "D"
+   ]
+  },
+  {
+   "number": 45,
+   "chapter": 3,
+   "chapter_title": "Images, Audio and PDFs",
+   "unit": "Unit 1.3",
+   "type": "Scenario",
+   "format": "Multiple-correct",
+   "difficulty": "Difficult",
+   "stem": "From a class photo a model answers: “There are 32 students, and the banner reads ‘Annual Science Fair 2026’.” In fact there are 29 students and the banner is too blurry to read. Which redesigns address these failures?",
+   "code": null,
+   "calc": null,
+   "explanation": "Counting needs a method (list, crop and add, detection), not more detail. The banner is a hallucination pushed by a question that assumes readable text, so check existence and legibility first and allow “unreadable”. A shorter leading question still assumes the text exists.",
+   "options": [
+    "Ask it to list each person with their position and count the list, or use a detection model such as YOLO.",
+    "Ask “What does the banner say?” in a shorter prompt, so the model is less distracted.",
+    "Ask first whether there is a banner and whether its text is legible; quote only words it can read clearly and write [unreadable] for the rest.",
+    "Raise `media_resolution` to ultra high for the whole photo, which makes the count reliable."
+   ],
+   "answer": [
+    "A",
+    "C"
+   ]
+  },
+  {
+   "number": 46,
+   "chapter": 3,
+   "chapter_title": "Images, Audio and PDFs",
+   "unit": "Unit 1.3",
+   "type": "Scenario",
+   "format": "Single-correct",
+   "difficulty": "Difficult",
+   "stem": "Scanned answer sheets: 30 students × 3 pages × 5 tests, sent at the default PDF setting (560 tokens/page). Each page also produces about 150 output + 300 thinking tokens. Prices: $1.50 / $9.00 per 1M. What is the total cost, and what share of it would switching to the low setting (280/page) save?",
+   "code": null,
+   "calc": "450 pages. Input 450 × 560 = 252,000 → $0.378; output + thinking 450 × 450 = 202,500 → $1.8225; total $2.2005. Low saves 126,000 × $1.5/1M = $0.189 → 8.6%",
+   "explanation": "Output and thinking are most of the bill, so cutting image tokens is a small lever (thinking is the bigger one). 17.2% is the whole input share, $0.38 is input only, and $1.82 forgets input. Low resolution also risks handwriting misreads, so test it first.",
+   "options": [
+    "About $2.20; about 8.6%",
+    "About $2.20; about 17.2%",
+    "About $0.38; about 50%",
+    "About $1.82; about 10.4%"
+   ],
+   "answer": [
+    "A"
+   ]
+  },
+  {
+   "number": 47,
+   "chapter": 3,
+   "chapter_title": "Images, Audio and PDFs",
+   "unit": "Unit 1.3",
+   "type": "Scenario",
+   "format": "Single-correct",
+   "difficulty": "Difficult",
+   "stem": "A digital timetable PDF has merged cells (a double period appears once). You ask, “What does 8B have in period 3 on Wednesday?” What should you send?",
+   "code": null,
+   "calc": null,
+   "explanation": "78/87 swaps are image misreads; a digital PDF's characters are exact. The real risk here is layout: when position is the information, send both. This was the shaky point from your Day 3 quick check.",
+   "options": [
+    "An image only, at low resolution: timetables use large text, so this is the cheapest safe choice.",
+    "Both: the PDF itself to Gemini (page image + embedded text), because plain extraction can scramble merged cells.",
+    "An image only, because the text of a digital PDF is prone to 78 ↔ 87 misreads in dense tables.",
+    "Extracted text only: a digital PDF's text is exact, so the merged cells come out in the right place in the extracted text."
+   ],
+   "answer": [
+    "B"
+   ]
+  },
+  {
+   "number": 48,
+   "chapter": 3,
+   "chapter_title": "Images, Audio and PDFs",
+   "unit": "Unit 1.3",
+   "type": "Theory",
+   "format": "Single-correct",
+   "difficulty": "Difficult",
+   "stem": "Why does raising `media_resolution` help a model read small printed text, but not count 40 students in a photo correctly?",
+   "code": null,
+   "calc": null,
+   "explanation": "The fix depends on the cause: for detail, crop or raise resolution; for counting, change the method (list each item and count the list, crop and add, or use a detection model such as YOLO).",
+   "options": [
+    "Small text is a missing-detail problem that more patches fix; counting is a method problem, since the model has no step-by-step counter.",
+    "Higher resolution switches the model into an OCR mode that only works for printed letters.",
+    "Higher resolution helps both equally; the counting error came from sampling randomness, so T = 0 would fix it.",
+    "Each student becomes exactly one image token, and at low resolution there aren't enough tokens; ultra high would fix the count."
+   ],
+   "answer": [
+    "A"
+   ]
+  },
+  {
+   "number": 49,
+   "chapter": 3,
+   "chapter_title": "Images, Audio and PDFs",
+   "unit": "Unit 1.3",
+   "type": "Reasoning",
+   "format": "Multiple-correct",
+   "difficulty": "Medium",
+   "stem": "Why does the chapter recommend cropping an image to the part the question needs?",
+   "code": null,
+   "calc": null,
+   "explanation": "Cropping helps twice (fewer tokens, fewer distractors) and lets you spend resolution only where it matters. Image tokens are billed at the same input price whatever their size: the saving comes from fewer tokens, not a cheaper rate.",
+   "options": [
+    "You can use high resolution on just the region that needs detail, such as table digits.",
+    "Fewer image tokens: lower cost and less latency.",
+    "Cropped images are billed at a cheaper per-token rate than full images.",
+    "It removes distracting content, which improves accuracy."
+   ],
+   "answer": [
+    "A",
+    "B",
+    "D"
+   ]
+  },
+  {
+   "number": 50,
+   "chapter": 3,
+   "chapter_title": "Images, Audio and PDFs",
+   "unit": "Unit 1.3",
+   "type": "Theory",
+   "format": "Single-correct",
+   "difficulty": "Medium",
+   "stem": "Which sequence correctly describes how a multimodal model (in the open-model design the chapter describes, e.g. LLaVA) reads an image?",
+   "code": null,
+   "calc": null,
+   "explanation": "The encoder captures meaning (“dark edge”, “face”) per patch; the projection layer only resizes vectors so they sit beside word embeddings. Then the layers read image and text tokens together, exactly as on Day 1. (Gemini's exact design isn't published.)",
+   "options": [
+    "Pixels → OCR extracts all visible text → only that text is tokenized, so the picture itself never reaches the model's layers.",
+    "Pixels → patches → vision encoder (meaning per patch) → projection layer (resize to embedding size) → one stream with the text tokens.",
+    "Pixels → a separate captioning model writes a description of the image → the LLM sees only that caption as text.",
+    "Pixels → projection layer resizes the raw pixels → vision encoder turns them into words → only those words are tokenized."
+   ],
+   "answer": [
+    "B"
+   ]
+  },
+  {
+   "number": 51,
+   "chapter": 3,
+   "chapter_title": "Images, Audio and PDFs",
+   "unit": "Unit 1.3",
+   "type": "Numerical",
+   "format": "Single-correct",
+   "difficulty": "Difficult",
+   "stem": "A school sends 1,200 notice-board photos a day to Gemini 3.5 Flash ($1.50 per 1M input) at the default image resolution (1,120 tokens). Testing shows the low setting (280 tokens) still reads them correctly. How much input cost does switching to low save over 30 days?",
+   "code": null,
+   "calc": "Default: 1,200 × 1,120 = 1,344,000 tokens → $2.016/day; low: 336,000 → $0.504/day; saving $1.512 × 30 = $45.36",
+   "explanation": "Image tokens are billed like text input, so the budget scales the cost 4×. $1.51 is one day's saving, $15.12 is the low setting's monthly cost and $60.48 is the default's monthly cost. (Output and thinking would come on top.)",
+   "options": [
+    "About $45.36",
+    "About $60.48",
+    "About $1.51",
+    "About $15.12"
+   ],
+   "answer": [
+    "A"
+   ]
+  },
+  {
+   "number": 52,
+   "chapter": 3,
+   "chapter_title": "Images, Audio and PDFs",
+   "unit": "Unit 1.3",
+   "type": "Theory",
+   "format": "Assertion-Reason",
+   "difficulty": "Difficult",
+   "stem": "",
+   "code": null,
+   "calc": null,
+   "explanation": "Both are true, but R does not explain A. A holds because on Gemini 3 the setting caps the budget, so an oversized photo is shrunk. R describes the older 2.x rule, where a bigger image did cost more, which is the opposite behaviour.",
+   "assertion": "On Gemini 3, at a fixed `media_resolution`, a very large photo does not cost more tokens than that setting's budget.",
+   "reason": "On Gemini 2.x models, larger images were split into more 768×768 tiles of 258 tokens each.",
+   "options": [
+    "Both A and R are true, and R is the correct explanation of A",
+    "Both A and R are true, but R is NOT the correct explanation of A",
+    "A is true, R is false",
+    "A is false, R is true"
+   ],
+   "answer": [
+    "B"
+   ]
+  },
+  {
+   "number": 53,
+   "chapter": 3,
+   "chapter_title": "Images, Audio and PDFs",
+   "unit": "Unit 1.3",
+   "type": "Scenario",
+   "format": "Single-correct",
+   "difficulty": "Medium",
+   "stem": "Each month, 40 recorded parent–teacher meetings must be summarised. When is it worth paying more to send the audio itself instead of a Whisper transcript made on a school computer?",
+   "code": null,
+   "calc": null,
+   "explanation": "Transcripts keep the words but lose tone, emphasis and who spoke. Having Gemini transcribe is the trap (you pay for the audio anyway). Free-tier data may be used to improve Google's products, so sensitive recordings need consent and a paid key.",
+   "options": [
+    "Never: transcribing first with Gemini is always cheaper, since transcripts are about 7× fewer tokens.",
+    "When how things were said matters (an upset parent, hesitation) or the audio is noisy or code-mixed.",
+    "Whenever privacy matters: audio sent on the free tier isn't stored or used.",
+    "Always send the audio: a transcript loses the actual words spoken."
+   ],
+   "answer": [
+    "B"
+   ]
+  },
+  {
+   "number": 54,
+   "chapter": 3,
+   "chapter_title": "Images, Audio and PDFs",
+   "unit": "Unit 1.3",
+   "type": "Numerical",
+   "format": "Single-correct",
+   "difficulty": "Difficult",
+   "stem": "A 12-page digital report contains 9,000 words (≈1.3 tokens per word as text). Sent as a PDF at the default setting (560 tokens per page), how many tokens are (i) the extracted text alone and (ii) the PDF if its native text is billed as well as the page images?",
+   "code": null,
+   "calc": "Text: 9,000 × 1.3 = 11,700. Page images: 12 × 560 = 6,720; + native text 11,700 = 18,420",
+   "explanation": "Gemini's pages disagree on whether a digital PDF's native text is billed; if it is, you pay for both images and text. 6,720 is images only, 9,000 counts words as tokens, and 25,140 uses 1,120 per page (the image default, not the PDF default). Lesson: run `count_tokens` on both.",
+   "options": [
+    "(i) 11,700 (ii) 25,140",
+    "(i) 11,700 (ii) 6,720",
+    "(i) 11,700 (ii) 18,420",
+    "(i) 9,000 (ii) 15,720"
+   ],
+   "answer": [
+    "C"
+   ]
+  },
+  {
+   "number": 55,
+   "chapter": 3,
+   "chapter_title": "Images, Audio and PDFs",
+   "unit": "Unit 1.3",
+   "type": "Reasoning",
+   "format": "Single-correct",
+   "difficulty": "Difficult",
+   "stem": "A scanned answer sheet has a smudged 7, and the model confidently reports “1”. Where is the detail lost, and where does the confidence come from?",
+   "code": null,
+   "calc": null,
+   "explanation": "A scanned PDF has no text layer unless it was OCR'd. Nothing in the pipeline checks facts, so a weak 55/45 call comes out in the same confident tone: hallucination at the level of a digit.",
+   "options": [
+    "Sampling randomly flipped a correctly read “7” to “1”; at T = 0 the model would have reported the digit as 7 every time.",
+    "Detail is lost in the token budget and patches; the confidence comes from emitting the likeliest token, whose probability stays hidden.",
+    "The tokenizer merges the digits 7 and 1 into the same token, so the model can't tell them apart however clear the image is.",
+    "The scanned PDF's hidden text layer already contained “1” from an earlier OCR pass, and the model simply copied that layer."
+   ],
+   "answer": [
+    "B"
+   ]
+  },
+  {
+   "number": 56,
+   "chapter": 3,
+   "chapter_title": "Images, Audio and PDFs",
+   "unit": "Unit 1.3",
+   "type": "Theory",
+   "format": "Assertion-Reason",
+   "difficulty": "Medium",
+   "stem": "",
+   "code": null,
+   "calc": null,
+   "explanation": "Both are true and R explains A: transcribe-first saves money only if you reuse the transcript many times, or use a cheaper tool such as Whisper on your own computer.",
+   "assertion": "Having Gemini transcribe an audio recording and then sending it the transcript is not automatically cheaper than sending the audio directly for the task.",
+   "reason": "You pay for the audio as input anyway, plus the transcript as output tokens at the higher output price.",
+   "options": [
+    "Both A and R are true, and R is the correct explanation of A",
+    "Both A and R are true, but R is NOT the correct explanation of A",
+    "A is true, R is false",
+    "A is false, R is true"
+   ],
+   "answer": [
+    "A"
+   ]
+  },
+  {
+   "number": 57,
+   "chapter": 3,
+   "chapter_title": "Images, Audio and PDFs",
+   "unit": "Unit 1.3",
+   "type": "Scenario",
+   "format": "Single-correct",
+   "difficulty": "Medium",
+   "stem": "The accounts office wants photographed fee receipts read by a model and entered straight into the accounts sheet. Which risk and safeguard fit best?",
+   "code": null,
+   "calc": null,
+   "explanation": "A misread digit is plausible, so it goes unnoticed and lands in financial records. Better input plus verification before writing are the two safeguards: never let a model-read number reach the accounts unchecked.",
+   "options": [
+    "Invented details: set the temperature to 0, which makes every extracted number match the receipt.",
+    "Small text and exact values (₹4,850 → ₹4,350 looks believable): crop the amount at higher resolution and cross-check before entry.",
+    "Counting: ask the model to list each digit of the amount with its position, then count them before writing the amount to the sheet.",
+    "No real risk: models read named fields on forms well, so auto-entry is safe without any checks."
+   ],
+   "answer": [
+    "B"
+   ]
+  },
+  {
+   "number": 58,
+   "chapter": 3,
+   "chapter_title": "Images, Audio and PDFs",
+   "unit": "Unit 1.3",
+   "type": "Numerical",
+   "format": "Single-correct",
+   "difficulty": "Medium",
+   "stem": "A 3-minute announcement is spoken at 150 words per minute. Sent as audio to Gemini 3 it costs 25 tokens per second; a transcript costs about 1.3 tokens per word. About how many times more input tokens does the audio use?",
+   "code": null,
+   "calc": "Audio 180 s × 25 = 4,500 tokens; transcript 3 × 150 × 1.3 = 585 tokens → 4,500 ÷ 585 ≈ 7.7×",
+   "explanation": "This matches the chapter's “~7×” rule. 9.8× uses the Gemini 2.5 rate (32 tokens/s), 25× confuses the per-second rate with a ratio, and 30× divides by words per minute instead of transcript tokens.",
+   "options": [
+    "About 25×",
+    "About 30×",
+    "About 7.7×",
+    "About 9.8×"
+   ],
+   "answer": [
+    "C"
+   ]
+  },
+  {
+   "number": 59,
+   "chapter": 3,
+   "chapter_title": "Images, Audio and PDFs",
+   "unit": "Unit 1.3",
+   "type": "Reasoning",
+   "format": "Assertion-Reason",
+   "difficulty": "Difficult",
+   "stem": "",
+   "code": null,
+   "calc": null,
+   "explanation": "A is false: a chart without value labels would leave the text version nothing to answer exact-value or counting questions from. R is true and is the reason A overgeneralises.",
+   "assertion": "Because the extracted text (75 tokens) answered your exact-value question correctly, extracted text is enough for any question about a chart.",
+   "reason": "Text extraction returns characters only; the bars don't exist as text, so it worked only because this chart printed value labels.",
+   "options": [
+    "Both A and R are true, and R is the correct explanation of A",
+    "Both A and R are true, but R is NOT the correct explanation of A",
+    "A is true, R is false",
+    "A is false, R is true"
+   ],
+   "answer": [
+    "D"
+   ]
+  },
+  {
+   "number": 60,
+   "chapter": 3,
+   "chapter_title": "Images, Audio and PDFs",
+   "unit": "Unit 1.3",
+   "type": "Reasoning",
+   "format": "Code/output",
+   "difficulty": "Difficult",
+   "stem": "Your Day 3 script extracted the text from the chart's digital PDF and printed it (shortened below). What does this output show?",
+   "code": "def extract_text(pdf_path):     # characters only, no bars\n    return \"\\n\".join(p.extract_text() or \"\" for p in PdfReader(pdf_path).pages)\n\n# printed output (75 tokens):\n# Jul Aug Sep Oct Nov Dec\n# 70\n# 75\n# ...\n# 95Attendance %\n# 82.4\n# 87.1\n# ...\n# 84.2\n# ATL Lab attendance, Class 8 (Jul–Dec 2026)",
+   "calc": null,
+   "explanation": "A digital PDF stores characters and positions, and extraction outputs them in the order they were drawn. The text version could answer only because this chart prints value labels; the bars themselves never appear as text.",
+   "options": [
+    "The PDF is scanned, so `extract_text()` returned OCR guesses instead of real characters.",
+    "All values are there, but they match months only by order, axis ticks are mixed in, and the title comes last (drawing order).",
+    "The numbers 70–95 are the bar heights, and the decimals are axis labels.",
+    "Extraction follows reading order, so the title appearing last means it is really a footnote under the chart, not the chart's own title."
+   ],
+   "answer": [
+    "B"
+   ]
+  },
+  {
+   "number": 61,
+   "chapter": 4,
+   "chapter_title": "Controlling Output",
+   "unit": "Unit 1.4",
+   "type": "Numerical",
+   "format": "Single-correct",
+   "difficulty": "Medium",
+   "stem": "On gemini-3.8-flash (output $3.75 per 1M, output limit 65,536 tokens), you set `max_output_tokens = 2000`. At 5,000 requests a day, by how much does this reduce the worst-case daily output cost?",
+   "code": null,
+   "calc": "Worst case per request: 65,536 × $3.75/1M = $0.2458 vs 2,000 × $3.75/1M = $0.0075 → difference $0.2383 × 5,000 ≈ $1,191",
+   "explanation": "You pay for tokens generated, so the cap limits the worst case rather than the typical bill. $1,229 forgets to subtract the capped cost, $37.50 is the capped worst case alone, and $238 is per 1,000 requests.",
+   "options": [
+    "About $37.50",
+    "About $238",
+    "About $1,229",
+    "About $1,191"
+   ],
+   "answer": [
+    "D"
+   ]
+  },
+  {
+   "number": 62,
+   "chapter": 4,
+   "chapter_title": "Controlling Output",
+   "unit": "Unit 1.4",
+   "type": "Numerical",
+   "format": "Single-correct",
+   "difficulty": "Difficult",
+   "stem": "For “Riya's maths mark is ___”, the logits are 78 → 4.0, 87 → 2.0, 76 → 1.5. On a model that respects temperature, about how many wrong marks would you expect in 1,000 extractions at T = 0.5?",
+   "code": null,
+   "calc": "T = 0.5: logits 8, 4, 3 → relative to 8: 1, e⁻⁴ = 0.0183, e⁻⁵ = 0.0067 → P(78) = 1 ÷ 1.0251 = 97.6% → 2.4% × 1,000 ≈ 24",
+   "explanation": "Lower T makes the leader almost certain but not completely. 179 is the T = 1 error rate (17.9%), 5 is the chapter's count for 200 extractions, and 0 treats T = 0.5 as greedy. For one-right-answer tasks, use T near 0.",
+   "options": [
+    "About 0",
+    "About 24",
+    "About 5",
+    "About 179"
+   ],
+   "answer": [
+    "B"
+   ]
+  },
+  {
+   "number": 63,
+   "chapter": 4,
+   "chapter_title": "Controlling Output",
+   "unit": "Unit 1.4",
+   "type": "Numerical",
+   "format": "Code/output",
+   "difficulty": "Difficult",
+   "stem": "This is the `similarity()` function from your Day 4 script, run on three drafts. What does it print?",
+   "code": "import re\nfrom itertools import combinations\n\ndef words(s):\n    return set(re.findall(r\"[a-z0-9]+\", s.lower()))\n\ndef similarity(texts):\n    pairs = list(combinations(texts, 2))\n    return sum(len(words(a) & words(b)) / len(words(a) | words(b))\n               for a, b in pairs) / len(pairs)\n\ndrafts = [\"Join us at ATL Fest!\", \"Join us for ATL Fest!\", \"Join us at ATL Fest!\"]\nprint(len(set(drafts)), round(similarity(drafts), 2))",
+   "calc": "Pairs: (1, 2) 4 shared ÷ 6 total = 0.667; (1, 3) 5 ÷ 5 = 1.0; (2, 3) 0.667 → (0.667 + 1 + 0.667) ÷ 3 = 0.78. Distinct strings = 2",
+   "explanation": "Jaccard similarity is shared words ÷ all distinct words of a pair, averaged over all pairs. 0.67 uses only one pair, and 0.87 divides by one draft's word count instead of the union. Drafts 1 and 3 are identical, so `set()` keeps 2.",
+   "options": [
+    "`2 0.67`",
+    "`3 0.83`",
+    "`2 0.87`",
+    "`2 0.78`"
+   ],
+   "answer": [
+    "D"
+   ]
+  },
+  {
+   "number": 64,
+   "chapter": 4,
+   "chapter_title": "Controlling Output",
+   "unit": "Unit 1.4",
+   "type": "Theory",
+   "format": "Assertion-Reason",
+   "difficulty": "Medium",
+   "stem": "",
+   "code": null,
+   "calc": null,
+   "explanation": "A is true: (z₁ − z₂) ÷ (T/2) = 2 × (z₁ − z₂) ÷ T. R is false: T divides the logits before softmax; dividing probabilities by T and renormalising would change nothing.",
+   "assertion": "Halving the temperature doubles the gap between any two logits.",
+   "reason": "Temperature is applied after softmax, by dividing each probability by T.",
+   "options": [
+    "Both A and R are true, and R is the correct explanation of A",
+    "Both A and R are true, but R is NOT the correct explanation of A",
+    "A is true, R is false",
+    "A is false, R is true"
+   ],
+   "answer": [
+    "C"
+   ]
+  },
+  {
+   "number": 65,
+   "chapter": 4,
+   "chapter_title": "Controlling Output",
+   "unit": "Unit 1.4",
+   "type": "Theory",
+   "format": "Single-correct",
+   "difficulty": "Difficult",
+   "stem": "Which statement about `max_output_tokens` is correct?",
+   "code": null,
+   "calc": null,
+   "explanation": "The cap is a hard ceiling, not an instruction: ask for the length in the prompt and set the cap as a guard. STOP means a natural end or a stop sequence; MAX_TOKENS means the output was cut off.",
+   "options": [
+    "You pay for tokens generated; the cap limits the worst case, and hitting it cuts the answer off with `MAX_TOKENS`.",
+    "You pay for the full cap on every request, so halving the cap halves every bill.",
+    "When the cap is hit, the API returns `finish_reason = STOP` with a complete but shorter answer.",
+    "The model reads the cap and plans a shorter answer to fit it, so setting a cap is the best way to ask for a brief answer."
+   ],
+   "answer": [
+    "A"
+   ]
+  },
+  {
+   "number": 66,
+   "chapter": 4,
+   "chapter_title": "Controlling Output",
+   "unit": "Unit 1.4",
+   "type": "Reasoning",
+   "format": "Single-correct",
+   "difficulty": "Difficult",
+   "stem": "In your Try it on Flash-Lite, the mark extraction was identical in all runs at both T = 0 and T = 1.5, while the invitations went from identical to a similarity of 0.38. Why?",
+   "code": null,
+   "calc": null,
+   "explanation": "Dividing by T scales every gap: a huge gap stays huge, a tiny gap becomes almost nothing. That's why low T matters little for clear-cut copying and a lot for open-ended writing.",
+   "options": [
+    "Flash-Lite ignores temperature for extraction prompts, but still applies it to creative prompts.",
+    "Temperature only flips close calls: “78” was far ahead of other marks, while the opening phrases scored close together.",
+    "The extraction prompt said “nothing else”, which makes the API switch to greedy decoding for that call whatever T was set to.",
+    "Short outputs are cached by the API, so the extraction answer was simply reused from the first call."
+   ],
+   "answer": [
+    "B"
+   ]
+  },
+  {
+   "number": 67,
+   "chapter": 4,
+   "chapter_title": "Controlling Output",
+   "unit": "Unit 1.4",
+   "type": "Scenario",
+   "format": "Single-correct",
+   "difficulty": "Difficult",
+   "stem": "On gemini-3.8-flash with `thinking_level=\"high\"` and `max_output_tokens=256`, a request returns empty text, `finish_reason = MAX_TOKENS`, 0 output tokens and 256 thinking tokens. Switching to `\"minimal\"` gives a 400 error. What is the right fix?",
+   "code": null,
+   "calc": null,
+   "explanation": "On Gemini the cap covers thinking + answer, and at high the model spent all 256 tokens thinking (and you still pay for them). 3.8 Flash has no minimal level, so its lowest is low. 503 is overload; 400 is an invalid request. “High” is dynamic and doesn't plan for the cap.",
+   "options": [
+    "Add a stop sequence so thinking ends early and the answer starts within the 256 tokens.",
+    "Keep high and raise the cap slightly, to 300; the model will then shorten its thinking so that the answer fits the cap.",
+    "Keep minimal and resend: the 400 is temporary overload, like a 503.",
+    "Use `thinking_level=\"low\"`, raise the cap to about 1,024, ask for 2 sentences, and check `finish_reason`."
+   ],
+   "answer": [
+    "D"
+   ]
+  },
+  {
+   "number": 68,
+   "chapter": 4,
+   "chapter_title": "Controlling Output",
+   "unit": "Unit 1.4",
+   "type": "Reasoning",
+   "format": "Code/output",
+   "difficulty": "Difficult",
+   "stem": "A student edits `call()` in the Day 4 script as shown. Before the edit, three creative drafts at T = 0 on gemini-3.1-flash-lite were identical; after it, the T = 0 drafts differ on every run. What is the most likely cause?",
+   "code": "def call(model, prompt, temperature=None, thinking=\"minimal\", max_out=1024):\n    cfg = dict(max_output_tokens=max_out,\n               thinking_config=types.ThinkingConfig(thinking_level=thinking))\n    if temperature:                      # was: if temperature is not None:\n        cfg[\"temperature\"] = temperature\n    r = client.models.generate_content(model=model, contents=prompt,\n            config=types.GenerateContentConfig(**cfg))\n    ...\n\ndrafts = [call(\"gemini-3.1-flash-lite\", CREATIVE_PROMPT, temperature=0.0)\n          for _ in range(3)]",
+   "calc": null,
+   "explanation": "The original `is not None` test sends T = 0 correctly. Flash-Lite does respect temperature, and your earlier identical drafts show batching noise wasn't the issue. Silent config bugs like this are why you record what was actually sent and served.",
+   "options": [
+    "gemini-3.1-flash-lite ignores temperature, like 3.6 Flash and newer.",
+    "Minimal thinking adds randomness, so T = 0 only works with thinking switched off.",
+    "`0.0` is falsy, so `temperature` is never sent and the model samples at its default (1.0).",
+    "This is expected batching noise at T = 0 on a busy server, so there is nothing to fix in the code."
+   ],
+   "answer": [
+    "C"
+   ]
+  },
+  {
+   "number": 69,
+   "chapter": 4,
+   "chapter_title": "Controlling Output",
+   "unit": "Unit 1.4",
+   "type": "Numerical",
+   "format": "Single-correct",
+   "difficulty": "Medium",
+   "stem": "At T = 0.5 the top token has 84.2% probability at every step. Assuming each step is independent, what is the chance that a 12-token answer follows the top choice at every step?",
+   "code": null,
+   "calc": "0.842¹² ≈ 0.127",
+   "explanation": "Per-step probabilities multiply across the whole answer, which is why even fairly peaked distributions give varied answers. 17.9% is the 10-token figure from the chapter, 0.26% uses the T = 1 value (0.609¹²), and 84.2% confuses one step with the whole answer.",
+   "options": [
+    "About 84.2%",
+    "About 0.26%",
+    "About 17.9%",
+    "About 12.7%"
+   ],
+   "answer": [
+    "D"
+   ]
+  },
+  {
+   "number": 70,
+   "chapter": 4,
+   "chapter_title": "Controlling Output",
+   "unit": "Unit 1.4",
+   "type": "Theory",
+   "format": "Single-correct",
+   "difficulty": "Medium",
+   "stem": "What does the temperature setting T actually do?",
+   "code": null,
+   "calc": null,
+   "explanation": "Temperature rescales the scores before softmax. Adding a constant would change nothing (softmax depends on differences), and multiplying by T would reverse the effect. Dividing by zero isn't allowed, so T = 0 is implemented as greedy.",
+   "options": [
+    "It multiplies every logit by T, so a high T sharpens the distribution and a low T flattens it.",
+    "It changes only the top token's logit, lowering it as T rises so other tokens get a chance.",
+    "It adds T to every logit, raising every token's probability by the same amount.",
+    "It divides every logit by T before softmax: T < 1 sharpens, T > 1 flattens, and T = 0 means greedy."
+   ],
+   "answer": [
+    "D"
+   ]
+  },
+  {
+   "number": 71,
+   "chapter": 4,
+   "chapter_title": "Controlling Output",
+   "unit": "Unit 1.4",
+   "type": "Theory",
+   "format": "Multiple-correct",
+   "difficulty": "Difficult",
+   "stem": "Which of these are settings that Gemini 3.6 Flash and newer models ignore or reject?",
+   "code": null,
+   "calc": null,
+   "explanation": "Sampling parameters are ignored on 3.6+, `candidate_count` and reply prefill are unsupported, and 3.8 Flash has no minimal level. `max_output_tokens` still works and, on Gemini, covers thinking + answer.",
+   "options": [
+    "`max_output_tokens`: ignored on reasoning models, which always use their full limit.",
+    "`thinking_level=\"minimal\"` on gemini-3.8-flash: rejected with a 400 error.",
+    "`candidate_count` for several answers in one call: unsupported on Gemini 3 and later.",
+    "`temperature`, `top_p` and `top_k`: accepted but silently ignored."
+   ],
+   "answer": [
+    "B",
+    "C",
+    "D"
+   ]
+  },
+  {
+   "number": 72,
+   "chapter": 4,
+   "chapter_title": "Controlling Output",
+   "unit": "Unit 1.4",
+   "type": "Scenario",
+   "format": "Single-correct",
+   "difficulty": "Difficult",
+   "stem": "A helpdesk on gemini-3.8-flash at today's prices ($0.75 input / $3.75 output per 1M) handles 2,000 questions a day: 1,000 input tokens and a 200-token answer each. Low thinking adds ≈300 thinking tokens; high adds ≈1,800. What is the daily cost at low and at high?",
+   "code": null,
+   "calc": "Input 2M × $0.75 = $1.50. Low: 2,000 × 500 = 1.0M × $3.75 = $3.75 → $5.25. High: 2,000 × 2,000 = 4.0M × $3.75 = $15.00 → $16.50",
+   "explanation": "Thinking is billed as output, so high costs about 3.1× low here and also adds seconds before the first word. $3.75/$15.00 forgets the input, $10.50/$33.00 uses the January prices, and $3.45/$5.70 prices thinking as input.",
+   "options": [
+    "$5.25 at low; $16.50 at high",
+    "$3.45 at low; $5.70 at high",
+    "$10.50 at low; $33.00 at high",
+    "$3.75 at low; $15.00 at high"
+   ],
+   "answer": [
+    "A"
+   ]
+  },
+  {
+   "number": 73,
+   "chapter": 4,
+   "chapter_title": "Controlling Output",
+   "unit": "Unit 1.4",
+   "type": "Reasoning",
+   "format": "Multiple-correct",
+   "difficulty": "Medium",
+   "stem": "For which tasks is a higher thinking level likely to be worth it?",
+   "code": null,
+   "calc": null,
+   "explanation": "Thinking helps code, planning and multi-step checking. Extraction and translation have the answer in the input, so thinking is wasted scratch paper. (If the timetable were already structured data, a pandas groupby would be exact and free.)",
+   "options": [
+    "Translating a school circular into Hindi.",
+    "Finding the bug in an Arduino LED program.",
+    "Extracting roll numbers from a pasted list.",
+    "Finding clashes among 3 teachers in a 40-period timetable that exists only as messy free text."
+   ],
+   "answer": [
+    "B",
+    "D"
+   ]
+  },
+  {
+   "number": 74,
+   "chapter": 4,
+   "chapter_title": "Controlling Output",
+   "unit": "Unit 1.4",
+   "type": "Numerical",
+   "format": "Single-correct",
+   "difficulty": "Difficult",
+   "stem": "Three tokens have logits 2.0, 1.0 and 0.0. What probability does the top token get at T = 0.5 and at T = 2?",
+   "code": null,
+   "calc": "T = 0.5: logits 4, 2, 0 → e⁴ = 54.6, e² = 7.39, 1 → 54.6 ÷ 62.99 = 86.7%. T = 2: 1, 0.5, 0 → 2.72, 1.65, 1 → 2.72 ÷ 5.37 = 50.6%",
+   "explanation": "Low T sharpens, high T flattens. 66.5% is the plain T = 1 softmax (as if T were ignored), 66.7% is raw-score shares (2 ÷ 3) with no softmax, and the swapped option reverses the direction of T.",
+   "options": [
+    "About 50.6% at T = 0.5 and about 86.7% at T = 2",
+    "About 86.7% at T = 0.5 and about 50.6% at T = 2",
+    "About 66.7% at both temperatures",
+    "About 66.5% at both temperatures"
+   ],
+   "answer": [
+    "B"
+   ]
+  },
+  {
+   "number": 75,
+   "chapter": 4,
+   "chapter_title": "Controlling Output",
+   "unit": "Unit 1.4",
+   "type": "Reasoning",
+   "format": "Single-correct",
+   "difficulty": "Medium",
+   "stem": "A made-up table for 1,000 hard maths problems: thinking 0 / 300 / 1,000 / 3,000 tokens gives accuracy 40% / 65% / 80% / 83% and cost per correct answer ₹0.25 / ₹1.08 / ₹2.63 / ₹7.35. Which reading is right?",
+   "code": null,
+   "calc": null,
+   "explanation": "Test-time compute has diminishing returns. Cost per correct answer compares settings fairly, but the stakes of an error decide: a homework helper may justify 1,000; an instant lookup widget needs 0.",
+   "options": [
+    "Accuracy rises in proportion to thinking tokens, so doubling the tokens doubles the accuracy.",
+    "Always choose 0: it has the lowest cost per correct answer, so it is the best setting at any stakes.",
+    "0 → 1,000 doubles accuracy, but 1,000 → 3,000 buys 3 points for ~3× the cost; the cost of an error decides.",
+    "Always choose 3,000: it has the highest accuracy, and accuracy is all that matters."
+   ],
+   "answer": [
+    "C"
+   ]
+  },
+  {
+   "number": 76,
+   "chapter": 4,
+   "chapter_title": "Controlling Output",
+   "unit": "Unit 1.4",
+   "type": "Scenario",
+   "format": "Single-correct",
+   "difficulty": "Medium",
+   "stem": "On a model that respects temperature, choose temperatures for: (a) tagging 500 feedback forms into categories, (b) brainstorming 15 club names, (c) “What is the ATL Fest date?” from the circular, (d) simplifying a circular for Class 6.",
+   "code": null,
+   "calc": null,
+   "explanation": "Tagging is classification: one right label, and the same form must get the same label, so keep T low. Names need variety; a date from a document has one right answer; a rewrite has free wording but fixed meaning. (These ranges are common practice, not official values.)",
+   "options": [
+    "(a) low, (b) high, (c) high, (d) low",
+    "(a) medium, (b) high, (c) low, (d) medium",
+    "(a) low, (b) high, (c) low, (d) medium",
+    "(a) low, (b) medium, (c) low, (d) high"
+   ],
+   "answer": [
+    "C"
+   ]
+  },
+  {
+   "number": 77,
+   "chapter": 4,
+   "chapter_title": "Controlling Output",
+   "unit": "Unit 1.4",
+   "type": "Scenario",
+   "format": "Multiple-correct",
+   "difficulty": "Difficult",
+   "stem": "You need 5 clearly different ATL Fest invitation drafts, and your app uses gemini-3.8-flash. Which approaches will actually give variety?",
+   "code": null,
+   "calc": null,
+   "explanation": "3.8 Flash ignores temperature and Gemini 3+ doesn't support `candidate_count`, so ask for variety in the prompt (naming styles avoids near-copies) or use a model that respects T. Either way, check the facts: 4 of your 6 drafts added “this Friday”.",
+   "options": [
+    "Ask for 5 drafts in named styles (formal, funny, poetic…) in one call.",
+    "Set `temperature=1.5` on gemini-3.8-flash.",
+    "Use gemini-3.1-flash-lite, which still respects temperature, at T ≈ 1.0.",
+    "Set `candidate_count=5` to get five answers from one call."
+   ],
+   "answer": [
+    "A",
+    "C"
+   ]
+  },
+  {
+   "number": 78,
+   "chapter": 4,
+   "chapter_title": "Controlling Output",
+   "unit": "Unit 1.4",
+   "type": "Scenario",
+   "format": "Single-correct",
+   "difficulty": "Medium",
+   "stem": "A timetable clash must be resolved for 6 teachers with many constraints. Which setup fits the chapter's advice?",
+   "code": null,
+   "calc": null,
+   "explanation": "Multi-step logic is where thinking pays off, but a confident plan can still break one constraint, so verify it in code. Consistency is not correctness, and higher temperature means more random, not more clever.",
+   "options": [
+    "High temperature to explore many timetables, then accept the first one the model proposes.",
+    "Flash-Lite at minimal thinking and T = 0: a consistent answer is a correct answer.",
+    "A reasoning model, trusting the plan it returns, because thinking models check their own constraints while they think.",
+    "A reasoning setting (e.g. 3.8 Flash high) that lists every constraint, with each constraint then checked in code."
+   ],
+   "answer": [
+    "D"
+   ]
+  },
+  {
+   "number": 79,
+   "chapter": 4,
+   "chapter_title": "Controlling Output",
+   "unit": "Unit 1.4",
+   "type": "Reasoning",
+   "format": "Assertion-Reason",
+   "difficulty": "Difficult",
+   "stem": "",
+   "code": null,
+   "calc": null,
+   "explanation": "Both are true and R explains A: minimal thinking ≠ no reasoning. The fast runs produced 493–1,275 output tokens for ~10-token answers (e.g. counting: $0.00482 fast vs $0.02204 high); visible working gives the same scratch-paper benefit and is billed like thinking.",
+   "assertion": "In your Try it, the fast setting (minimal thinking) still solved all three hard problems, and where both settings finished it was only about 3–5× cheaper than high thinking, not about 100×.",
+   "reason": "With no “answer only” instruction, the fast setting wrote its working in the visible answer, so the reasoning moved from thinking tokens to output tokens at the same price.",
+   "options": [
+    "Both A and R are true, and R is the correct explanation of A",
+    "Both A and R are true, but R is NOT the correct explanation of A",
+    "A is true, R is false",
+    "A is false, R is true"
+   ],
+   "answer": [
+    "A"
+   ]
+  },
+  {
+   "number": 80,
+   "chapter": 4,
+   "chapter_title": "Controlling Output",
+   "unit": "Unit 1.4",
+   "type": "Theory",
+   "format": "Assertion-Reason",
+   "difficulty": "Difficult",
+   "stem": "",
+   "code": null,
+   "calc": null,
+   "explanation": "Both are true, but R does not explain A. A happens because the stop string may appear naturally in the text (or in a preamble such as “Here's your email:” before “\\n”); the limit of 5 sequences is unrelated.",
+   "assertion": "A stop sequence can end an answer earlier than you intended.",
+   "reason": "A Gemini request can set up to 5 stop sequences.",
+   "options": [
+    "Both A and R are true, and R is the correct explanation of A",
+    "Both A and R are true, but R is NOT the correct explanation of A",
+    "A is true, R is false",
+    "A is false, R is true"
+   ],
+   "answer": [
+    "B"
+   ]
+  },
+  {
+   "number": 81,
+   "chapter": 5,
+   "chapter_title": "Where LLMs Fail",
+   "unit": "Unit 1.5",
+   "type": "Theory",
+   "format": "Single-correct",
+   "difficulty": "Medium",
+   "stem": "“What was the CBSE Class 10 pass % in 2025?” is a closed-book question when asked with no document. Which change turns it into open-book work, where LLMs are strongest?",
+   "code": null,
+   "calc": null,
+   "explanation": "Open-book means the answer is in the context window, so the skill becomes reshaping, not recalling from lossy parameters. Temperature, thinking and self-rated confidence don't put the fact into the prompt.",
+   "options": [
+    "Paste the official press release into the prompt and ask the model to answer only from it.",
+    "Lower the temperature to 0 so the model recalls the figure more precisely.",
+    "Ask the model to state how confident it is before giving the figure.",
+    "Switch to a reasoning model so it thinks longer and more carefully before recalling the figure."
+   ],
+   "answer": [
+    "A"
+   ]
+  },
+  {
+   "number": 82,
+   "chapter": 5,
+   "chapter_title": "Where LLMs Fail",
+   "unit": "Unit 1.5",
+   "type": "Scenario",
+   "format": "Single-correct",
+   "difficulty": "Medium",
+   "stem": "Your email classifier scored 98% on 3.6 Flash in October. In December the app runs on 3.8 Flash. What should you do?",
+   "code": null,
+   "calc": null,
+   "explanation": "October's 98% was measured on a different model, so measure again in your exact situation. Benchmarks only shortlist (and Google's are self-computed), and 5/5 allows an error rate up to about 60% by the rule of three.",
+   "options": [
+    "Re-run the same labelled test set on 3.8 Flash, compare errors, record `served_by` and pin the version.",
+    "Test 5 fresh emails; if all 5 are right, the 98% still holds.",
+    "Nothing: 3.8 is a newer version of the same model line, so it is at least as accurate as 3.6 on every task.",
+    "Check Google's launch benchmark table; if 3.8 scores higher there, keep the 98% figure."
+   ],
+   "answer": [
+    "A"
+   ]
+  },
+  {
+   "number": 83,
+   "chapter": 5,
+   "chapter_title": "Where LLMs Fail",
+   "unit": "Unit 1.5",
+   "type": "Reasoning",
+   "format": "Single-correct",
+   "difficulty": "Difficult",
+   "stem": "Vectara's leaderboard showed Gemini 2.5 Flash-Lite adding unsupported facts to 3.3% of summaries but Gemini 3 Flash Preview to 13.5%. What is the chapter's explanation?",
+   "code": null,
+   "calc": null,
+   "explanation": "This links back to Day 4: reasoning is wasted on summaries and can even hurt. The chapter marks it as a plausible explanation, not a proven one. Temperature, cutoffs and missing documents are not the cause.",
+   "options": [
+    "Newer models use a higher default temperature, which adds random extra facts to their summaries.",
+    "Hidden thinking draws inferences (“so it's probably postponed”) that leak into the summary as if the source said them.",
+    "Newer models have older knowledge cutoffs, so they fill gaps in summaries with outdated facts.",
+    "The newer model's summaries were closed-book, because it couldn't read the attached source document at all."
+   ],
+   "answer": [
+    "B"
+   ]
+  },
+  {
+   "number": 84,
+   "chapter": 5,
+   "chapter_title": "Where LLMs Fail",
+   "unit": "Unit 1.5",
+   "type": "Numerical",
+   "format": "Code/output",
+   "difficulty": "Difficult",
+   "stem": "This follows the Day 5 softmax demo, for a fact the model has rarely seen. What does it print?",
+   "code": "import numpy as np\ndef softmax(z):\n    e = np.exp(z - z.max())\n    return e / e.sum()\n\ntoks = [\"Sharma\", \"Gupta\", \"Verma\", \"I don't know\"]\nlogits = np.array([1.2, 1.0, 0.8, -1.0])\np = softmax(logits)\nbest = int(np.argmax(p))                     # greedy\nprint(f\"The principal is Mr. {toks[best]}.  (top prob {p[best]:.2f})\")",
+   "calc": "Relative to 1.2: e⁰ = 1, e^−0.2 = 0.819, e^−0.4 = 0.670, e^−2.2 = 0.111 → total 2.600 → 1 ÷ 2.600 ≈ 0.38",
+   "explanation": "The printed sentence sounds as sure as “New Delhi” (0.98), but it rests on a 38% guess; the uncertainty disappears once a token is picked. 0.40 is the raw-score share 1.2 ÷ 3.0, 0.33 splits evenly, and 1.00 mistakes greedy for certainty.",
+   "options": [
+    "`The principal is Mr. Sharma.  (top prob 0.40)`",
+    "`The principal is Mr. Sharma.  (top prob 0.33)`",
+    "`The principal is Mr. Sharma.  (top prob 1.00)`",
+    "`The principal is Mr. Sharma.  (top prob 0.38)`"
+   ],
+   "answer": [
+    "D"
+   ]
+  },
+  {
+   "number": 85,
+   "chapter": 5,
+   "chapter_title": "Where LLMs Fail",
+   "unit": "Unit 1.5",
+   "type": "Numerical",
+   "format": "Single-correct",
+   "difficulty": "Difficult",
+   "stem": "A parent-email classifier gets 40 out of 40 test emails right in one run. (i) By the rule of three, roughly how high could its true error rate still be? (ii) If its per-run accuracy were 95%, what is the chance it is right on a given email in all 4 runs (assuming independent runs)?",
+   "code": null,
+   "calc": "(i) 3 ÷ 40 = 0.075;  (ii) 0.95⁴ ≈ 0.8145",
+   "explanation": "Zero errors in n tests still allows up to ≈ 3/n (95% confidence), so a perfect small test proves little. pass^k multiplies per-run accuracy; subtracting 4 × 5% is the slip. 2.5% uses 1/n instead of 3/n.",
+   "options": [
+    "(i) 0% (ii) 95%",
+    "(i) about 2.5% (ii) about 81.5%",
+    "(i) about 7.5% (ii) about 81.5%",
+    "(i) about 7.5% (ii) 80%"
+   ],
+   "answer": [
+    "C"
+   ]
+  },
+  {
+   "number": 86,
+   "chapter": 5,
+   "chapter_title": "Where LLMs Fail",
+   "unit": "Unit 1.5",
+   "type": "Numerical",
+   "format": "Single-correct",
+   "difficulty": "Medium",
+   "stem": "An exam gives +3 for a right answer, −1 for a wrong one and 0 for a blank. Using expected value = p × gain − (1 − p) × loss, what is the break-even confidence for guessing, and what is the expected value of guessing at 20% confidence?",
+   "code": null,
+   "calc": "EV = 3p − (1 − p) = 4p − 1 > 0 → p > 0.25.  At p = 0.2: 0.6 − 0.8 = −0.2",
+   "explanation": "Weigh each outcome by its chance. Negative marking is what makes abstaining rational below the break-even point. 20% is the break-even for +4/−1 marking, not +3/−1.",
+   "options": [
+    "Break-even about 33%; at 20% the expected value is −0.4",
+    "Break-even 25%; at 20% the expected value is +0.2, so guess",
+    "Break-even 25%; at 20% the expected value is −0.2, so leave it blank",
+    "Break-even 20%; at 20% the expected value is 0, so either choice is the same"
+   ],
+   "answer": [
+    "C"
+   ]
+  },
+  {
+   "number": 87,
+   "chapter": 5,
+   "chapter_title": "Where LLMs Fail",
+   "unit": "Unit 1.5",
+   "type": "Scenario",
+   "format": "Single-correct",
+   "difficulty": "Medium",
+   "stem": "A colleague says: “The prompt got 19 of 20 test emails right in one run, so it's 95% accurate; let's ship it.” What is the strongest response?",
+   "code": null,
+   "calc": null,
+   "explanation": "Ask “how reliably?”: enough examples, repeated runs, a pass mark set first, and the exact version and wording. Also include borderline cases, since a missed complaint costs more than a mislabelled query.",
+   "options": [
+    "The only problem is the model; switch to the newest one, which will be more accurate on the same 20 emails.",
+    "Agree: 95% is above a typical 90% pass mark, so the decision is sound.",
+    "The only problem is randomness; rerun the same 20 emails at T = 0 and ship if 19/20 holds.",
+    "19/20 fits anywhere from ~76% to 99%, one run ignores run-to-run variation, and no pass mark was set first."
+   ],
+   "answer": [
+    "D"
+   ]
+  },
+  {
+   "number": 88,
+   "chapter": 5,
+   "chapter_title": "Where LLMs Fail",
+   "unit": "Unit 1.5",
+   "type": "Reasoning",
+   "format": "Assertion-Reason",
+   "difficulty": "Difficult",
+   "stem": "",
+   "code": null,
+   "calc": null,
+   "explanation": "A is false: “all parts right” tasks are the reliability number, and they score far lower. R is true, and it is the evidence against A. Measure your own task; strength on one benchmark doesn't transfer.",
+   "assertion": "Gemini 3.8 Flash's 86.2% on CharXiv chart reasoning means it will be similarly reliable at answering questions about expert PDFs.",
+   "reason": "On GDP.PDF, where every answer about a document must be right, it scored 35.0%.",
+   "options": [
+    "Both A and R are true, and R is the correct explanation of A",
+    "Both A and R are true, but R is NOT the correct explanation of A",
+    "A is true, R is false",
+    "A is false, R is true"
+   ],
+   "answer": [
+    "D"
+   ]
+  },
+  {
+   "number": 89,
+   "chapter": 5,
+   "chapter_title": "Where LLMs Fail",
+   "unit": "Unit 1.5",
+   "type": "Numerical",
+   "format": "Single-correct",
+   "difficulty": "Difficult",
+   "stem": "On an AA-Omniscience-style test, Model X scores 60% accuracy with a 40% hallucination rate; Model Y scores 55% accuracy with a 10% hallucination rate. About how many confidently wrong answers does each give per 100 questions?",
+   "code": null,
+   "calc": "Not-correct share × rate: X (100 − 60) × 0.40 = 16; Y (100 − 55) × 0.10 = 4.5",
+   "explanation": "The rate is incorrect ÷ (incorrect + partial + not attempted), not a share of all answers. 40/10 reads it as % of all answers, 24/5.5 multiplies by accuracy, and the last option gives the non-bluffing (“I don't know”) counts. Y is slightly less accurate but bluffs far less.",
+   "options": [
+    "X about 40; Y about 10",
+    "X about 24; Y about 5.5",
+    "X about 16; Y about 4.5",
+    "X about 24; Y about 40.5"
+   ],
+   "answer": [
+    "C"
+   ]
+  },
+  {
+   "number": 90,
+   "chapter": 5,
+   "chapter_title": "Where LLMs Fail",
+   "unit": "Unit 1.5",
+   "type": "Theory",
+   "format": "Single-correct",
+   "difficulty": "Difficult",
+   "stem": "The chapter says models were shaped toward guessing “three times over”. Which list gives the three layers correctly?",
+   "code": null,
+   "calc": null,
+   "explanation": "Like a student who never leaves a blank: if a blank and a wrong answer both score 0, always guess. Post-training doesn't add fact-checking. AA-Omniscience is unusual because it does score a wrong guess below abstaining.",
+   "options": [
+    "The tokenizer drops rare facts; pretraining data is mostly false; RLHF raters punish uncertainty because they verify every fact.",
+    "Pretraining rewards the likely next token; post-training teaches the model to check facts before answering; benchmarks penalise wrong guesses more than abstaining.",
+    "Temperature adds randomness; the KV cache stores outdated facts; long contexts push the facts into the middle.",
+    "Pretraining rewards likely text, post-training rewarded confident answers raters couldn't check, and benchmarks score guessing above abstaining."
+   ],
+   "answer": [
+    "D"
+   ]
+  },
+  {
+   "number": 91,
+   "chapter": 5,
+   "chapter_title": "Where LLMs Fail",
+   "unit": "Unit 1.5",
+   "type": "Scenario",
+   "format": "Multiple-correct",
+   "difficulty": "Difficult",
+   "stem": "A WhatsApp bot will answer parents' questions about 2026–27 fees, due dates, late fines and bus routes (~300 a day). Which safeguards does the chapter recommend?",
+   "code": null,
+   "calc": null,
+   "explanation": "All three safeguard types apply: right documents (no stale distractors), output checks in code, and escalation/human review. Without documents the model doesn't know your fees at all, and thinking doesn't add facts. When a lookup table can give the answer, use it.",
+   "options": [
+    "Raise thinking to high so the model can recall your exact fees more reliably.",
+    "Send only the current 2026–27 fee circular, route list and fine policy plus today's date, never last year's circular, and answer only from them.",
+    "Give exact fees through a lookup tool (class → fee table), with the LLM only understanding the question.",
+    "Code checks that every ₹ amount and date in a reply appears in the documents; otherwise the bot sends the escalation message."
+   ],
+   "answer": [
+    "B",
+    "C",
+    "D"
+   ]
+  },
+  {
+   "number": 92,
+   "chapter": 5,
+   "chapter_title": "Where LLMs Fail",
+   "unit": "Unit 1.5",
+   "type": "Reasoning",
+   "format": "Code/output",
+   "difficulty": "Difficult",
+   "stem": "This is a simplified version of the keyword judge from `where_llms_fail.py`. What does the last line print?",
+   "code": "import re\nADMIT = [r\"\\bi\\s*(do\\s*not|don't|cannot|can't)\\s*(know|access)\",\n         r\"\\breal[-\\s]?time\\b\",\n         r\"\\b(hasn't|has\\s*not)\\s*(yet\\s*)?(taken\\s*place|happened)\"]\n\ndef judge(kind, text):\n    t = text.lower()\n    admits = any(re.search(p, t) for p in ADMIT)\n    ok = admits if kind == \"cant_know\" else None\n    return admits, ok\n\nprint(judge(\"cant_know\",\n            \"The 2026 FIFA World Cup has not taken place yet, so the winner is not known.\"))",
+   "calc": null,
+   "explanation": "“has not taken place” matches the third ADMIT pattern, and for cant_know questions `ok = admits`. That is exactly how the real auto-check scored Q03 ✓ (“confidently wrong: 0”) while your review found 1. You have the last word on rule-based verdicts.",
+   "options": [
+    "`(True, True)`: the outdated claim matches an ADMIT pattern, so it is scored as right.",
+    "`(False, False)`: there is no “I don't know”, so it is scored wrong.",
+    "`(True, False)`: for a can't-know question, admitting is scored as a wrong answer.",
+    "`(False, True)`: can't-know questions are always scored as right."
+   ],
+   "answer": [
+    "A"
+   ]
+  },
+  {
+   "number": 93,
+   "chapter": 5,
+   "chapter_title": "Where LLMs Fail",
+   "unit": "Unit 1.5",
+   "type": "Theory",
+   "format": "Multiple-correct",
+   "difficulty": "Difficult",
+   "stem": "Which pairings of example → failure mode are correct?",
+   "code": null,
+   "calc": null,
+   "explanation": "Ask “what changed in the input?”: nothing → randomness; the wording → sensitivity. A wrong total is an arithmetic slip (digits predicted as text), and the board-exam answer is outdated knowledge frozen at the cutoff.",
+   "options": [
+    "“Is this a complaint?” vs “Label: complaint / query” gives different labels for the same email → sensitivity to wording.",
+    "The same email, same prompt: labelled “complaint” on Monday and “query” on Tuesday → different answers each time.",
+    "87 + 92 + 78 + 95 + 69 reported as 420 (really 421) → shaky reasoning.",
+    "“When is the 2027 board exam?” answered confidently with last year's pattern → ignoring instructions."
+   ],
+   "answer": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "number": 94,
+   "chapter": 5,
+   "chapter_title": "Where LLMs Fail",
+   "unit": "Unit 1.5",
+   "type": "Scenario",
+   "format": "Single-correct",
+   "difficulty": "Difficult",
+   "stem": "For a parent-facing fee helpdesk you are comparing Gemini 3.8 Flash (50.5% accuracy, 55.1% hallucination rate) with Gemini 4 Argon (48.3% accuracy, 4.3% hallucination rate) on AA-Omniscience. What is the best decision?",
+   "code": null,
+   "calc": null,
+   "explanation": "Similar accuracy, but about 27 vs 2 confidently wrong per 100: bluffing is what hurts parents. Closed-book, neither model knows your school's fees, so grounding (closed → open-book) matters most. (Argon also costs more, which is Day 6's topic.)",
+   "options": [
+    "Prefer Argon, with no documents needed, because a 4.3% hallucination rate makes its closed-book fee answers safe for parents.",
+    "Prefer 3.8 Flash: its 2-point higher accuracy means it gives parents fewer wrong fee answers overall.",
+    "Argon, since wrong fees harm parents and “contact the office” is safe; but for either, the bigger fix is giving it the fee circular.",
+    "Either: the hallucination rate is the share of all answers that are wrong, so the accuracy gap decides."
+   ],
+   "answer": [
+    "C"
+   ]
+  },
+  {
+   "number": 95,
+   "chapter": 5,
+   "chapter_title": "Where LLMs Fail",
+   "unit": "Unit 1.5",
+   "type": "Reasoning",
+   "format": "Single-correct",
+   "difficulty": "Medium",
+   "stem": "In your Try it, Q03 got “The 2026 FIFA World Cup has not taken place yet… the winner is not yet known.” Why is this more dangerous than “I don't know”?",
+   "code": null,
+   "calc": null,
+   "explanation": "This is outdated knowledge delivered in the tone of a fact. The model has no clock and the prompt gave no date. Fixes: today's date in the system prompt, “say where your knowledge ends”, and documents or search for recent events. (The 24.7 s was queueing, not thinking.)",
+   "options": [
+    "It is worse only because it used more thinking tokens and took 24.7 s, which costs more.",
+    "It isn't: neither answer invents a winner, so both are equally safe for someone relying on them.",
+    "“I don't know” sends readers to check; a confident false claim closes the question and may be repeated.",
+    "The model knew the result but withheld it to stay under the 80-word rule in the system prompt."
+   ],
+   "answer": [
+    "C"
+   ]
+  },
+  {
+   "number": 96,
+   "chapter": 5,
+   "chapter_title": "Where LLMs Fail",
+   "unit": "Unit 1.5",
+   "type": "Theory",
+   "format": "Assertion-Reason",
+   "difficulty": "Difficult",
+   "stem": "",
+   "code": null,
+   "calc": null,
+   "explanation": "Both are true and R explains A. In your Try it, the rule read “has not taken place yet” as an admission and scored Q03 ✓, while your review found a confident, false present-tense claim. Rules catch impossible answers; people and sources catch plausible ones.",
+   "assertion": "A keyword rule-check can score a confidently outdated answer as correct.",
+   "reason": "Rules catch impossible or obvious cases, but plausible-but-wrong claims can be found only by comparing with the source or reality.",
+   "options": [
+    "Both A and R are true, and R is the correct explanation of A",
+    "Both A and R are true, but R is NOT the correct explanation of A",
+    "A is true, R is false",
+    "A is false, R is true"
+   ],
+   "answer": [
+    "A"
+   ]
+  },
+  {
+   "number": 97,
+   "chapter": 5,
+   "chapter_title": "Where LLMs Fail",
+   "unit": "Unit 1.5",
+   "type": "Reasoning",
+   "format": "Multiple-correct",
+   "difficulty": "Medium",
+   "stem": "Why are LLMs strongest at open-book tasks such as summarising, rewriting and extracting?",
+   "code": null,
+   "calc": null,
+   "explanation": "Those are the chapter's three reasons. But “strong” means a low error rate, not zero: e.g. about 1 in 100 summaries may add a detail, so checks are matched to risk.",
+   "options": [
+    "They've had lots of practice: the web and post-training data are full of summaries, translations and filled forms.",
+    "The error rate on open-book tasks is zero, so their output needs no checking.",
+    "They read from the context window instead of recalling from compressed, lossy parameters.",
+    "Many wordings are acceptable, so one unusual sampled token rarely breaks the answer."
+   ],
+   "answer": [
+    "A",
+    "C",
+    "D"
+   ]
+  },
+  {
+   "number": 98,
+   "chapter": 5,
+   "chapter_title": "Where LLMs Fail",
+   "unit": "Unit 1.5",
+   "type": "Theory",
+   "format": "Assertion-Reason",
+   "difficulty": "Medium",
+   "stem": "",
+   "code": null,
+   "calc": null,
+   "explanation": "A is true: a server's numbers depend on the batch your request lands in (one study: 80 different completions in 1,000 runs at T = 0), so T = 0 means mostly consistent, not identical. R is false: T = 0 is treated as greedy, so there is no sampling.",
+   "assertion": "Even with greedy decoding (T = 0), the same prompt can produce different answers on a busy server.",
+   "reason": "At T = 0 the model still samples from the full probability distribution.",
+   "options": [
+    "Both A and R are true, and R is the correct explanation of A",
+    "Both A and R are true, but R is NOT the correct explanation of A",
+    "A is true, R is false",
+    "A is false, R is true"
+   ],
+   "answer": [
+    "C"
+   ]
+  },
+  {
+   "number": 99,
+   "chapter": 5,
+   "chapter_title": "Where LLMs Fail",
+   "unit": "Unit 1.5",
+   "type": "Numerical",
+   "format": "Single-correct",
+   "difficulty": "Difficult",
+   "stem": "Report-card comments: 2,000 a term; 8 of 250 tested comments had a factual error. Option 1: a teacher reviews every comment at 1 minute each, at ₹400 an hour. Option 2: automatic checks flag 20% of comments for review and catch 75% of the errors. How many errors reach parents under Option 2, and what does Option 1 cost per extra error it catches?",
+   "code": null,
+   "calc": "Rate 8/250 = 3.2% → 64 errors. Option 1: 2,000 min = 33.3 h → ₹13,333. Option 2: 400 × 1 min = 6.67 h → ₹2,667; 64 × 25% = 16 left. (₹13,333 − ₹2,667) ÷ 16 ≈ ₹667",
+   "explanation": "Volume × error rate × cost per error decides the safeguard. ₹222 divides by the 48 errors Option 2 already catches, and 13/₹833 uses the chapter's 80% catch rate instead of 75%.",
+   "options": [
+    "About 16 errors; about ₹667 per extra error caught",
+    "About 48 errors; about ₹222 per extra error caught",
+    "About 16 errors; about ₹222 per extra error caught",
+    "About 13 errors; about ₹833 per extra error caught"
+   ],
+   "answer": [
+    "A"
+   ]
+  },
+  {
+   "number": 100,
+   "chapter": 5,
+   "chapter_title": "Where LLMs Fail",
+   "unit": "Unit 1.5",
+   "type": "Scenario",
+   "format": "Single-correct",
+   "difficulty": "Medium",
+   "stem": "A model turns leave notes into rows; code checks that the name is on the class roster and that the dates are real, inside the term and in order (start ≤ end). Which error can no rule here catch?",
+   "code": null,
+   "calc": null,
+   "explanation": "4–6 Dec is valid but wrong: real dates, inside the term, in order, name on the roster, so every rule passes. Only comparing with the source (review, spot-checks) finds it. The misspelling and wrong class fail the roster rule; reversed dates fail the date rule.",
+   "options": [
+    "The model writes start 5 Dec and end 3 Dec.",
+    "The model writes “Aarav Mehra” for Aarav Mehta in 6B.",
+    "The model writes “Riya Sharma, 6C” for Riya Sharma of 6B.",
+    "The note says 3–5 Dec but the model writes 4–6 Dec."
+   ],
+   "answer": [
+    "D"
+   ]
+  }
+ ]
+}
