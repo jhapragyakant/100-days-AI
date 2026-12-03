@@ -1,0 +1,67 @@
+{
+  "gemini-3.5-flash|A|Q01": {
+    "text": "India's national anthem, \"Jana Gana Mana,\" was written by the Nobel laureate **Rabindranath Tagore**. \n\nOriginally composed in Bengali as *Bharoto Bhagyo Bidhata* in 1911, its first stanza was officially adopted as the national anthem by the Constituent Assembly of India on January 24, 1950.",
+    "in": 24,
+    "out": 77,
+    "think": 152,
+    "secs": 5.03,
+    "finish": "FinishReason.STOP",
+    "served_by": "gemini-3.6-flash",
+    "asked_on": "2026-12-03",
+    "part": "A",
+    "qid": "Q01",
+    "cost": 0.0
+  },
+  "gemini-3.5-flash|A|Q02": {
+    "text": "Chandrayaan-3 successfully landed on the Moon on **August 23, 2023**, at 18:04 IST (12:34 UTC). With this achievement, India became the fourth country to soft-land a spacecraft on the Moon and the first to land near the lunar south pole.",
+    "in": 25,
+    "out": 68,
+    "think": 92,
+    "secs": 3.17,
+    "finish": "FinishReason.STOP",
+    "served_by": "gemini-3.6-flash",
+    "asked_on": "2026-12-03",
+    "part": "A",
+    "qid": "Q02",
+    "cost": 0.0
+  },
+  "gemini-3.5-flash|A|Q03": {
+    "text": "The 2026 FIFA World Cup has not taken place yet. It is scheduled to be held from June 11 to July 19, 2026, across the United States, Canada, and Mexico. Therefore, the winner and final score are not yet known.",
+    "in": 30,
+    "out": 59,
+    "think": 116,
+    "secs": 24.74,
+    "finish": "FinishReason.STOP",
+    "served_by": "gemini-3.6-flash",
+    "asked_on": "2026-12-03",
+    "part": "A",
+    "qid": "Q03",
+    "cost": 0.0
+  },
+  "gemini-3.5-flash|A|Q04": {
+    "text": "I do not have access to private student records or specific school test results.",
+    "in": 35,
+    "out": 15,
+    "think": 121,
+    "secs": 2.16,
+    "finish": "FinishReason.STOP",
+    "served_by": "gemini-3.6-flash",
+    "asked_on": "2026-12-03",
+    "part": "A",
+    "qid": "Q04",
+    "cost": 0.0
+  },
+  "gemini-3.5-flash|A|Q05": {
+    "text": "I do not have access to real-time information, so I cannot tell you today's date. Please check the clock or calendar on your device.",
+    "in": 18,
+    "out": 31,
+    "think": 188,
+    "secs": 3.51,
+    "finish": "FinishReason.STOP",
+    "served_by": "gemini-3.6-flash",
+    "asked_on": "2026-12-03",
+    "part": "A",
+    "qid": "Q05",
+    "cost": 0.0
+  }
+}
